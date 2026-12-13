@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Exchange Online BEC — Inbox Rules, Forwarding &amp;amp; Internal Phishing — SOC Splunk Guide</title>
+<link rel="stylesheet" href="../assets/css/style.css"/>
+<style>
+@media print {
+  .sidebar,.site-header,.layer-tabs,.sc-nav,.progress-bar { display:none!important; }
+  .main-content { margin:0;padding:1rem; }
+  .layer-panel { display:block!important; }
+  .phase-steps { display:block!important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <button class="btn-icon mobile-menu-btn" id="mobile-menu" aria-label="Menu">☰</button>
+  <div class="header-logo">
+    <div class="logo-icon">🛡</div>
+    SOC <span>Splunk</span> Guide
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-actions">
+    <a class="btn-icon" href="../index.html" data-tip="Dashboard" aria-label="Dashboard">⊞</a>
+    <button class="btn-icon" id="theme-toggle" data-tip="Toggle theme" aria-label="Toggle theme">◑</button>
+    <button class="btn-icon" id="print-btn" data-tip="Print scenario" aria-label="Print">⎙</button>
+    <a class="btn-icon" href="https://github.com/Mohammad-Amjadi-pentest2/soc-splunk-guide" target="_blank" aria-label="GitHub">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<!-- Progress bar -->
+<div class="progress-bar"><div class="progress-fill"></div></div>
+
+
+<nav class="sidebar" aria-label="Site navigation">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a class="nav-link" href="../index.html">⊞ Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🔴 Critical</div>
+    <a class="nav-link" href="01-brute-force.html"><span class="nav-num">01</span> Brute Force &amp; Spray <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="02-dns-analysis.html"><span class="nav-num">02</span> DNS Tunneling / DGA <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="03-lateral-movement.html"><span class="nav-num">03</span> Lateral Movement <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="04-data-exfiltration.html"><span class="nav-num">04</span> Data Exfiltration <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="05-alert-triage.html"><span class="nav-num">05</span> Alert Triage <span class="nav-sev sev-c">CRIT</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟠 High</div>
+    <a class="nav-link" href="06-ueba.html"><span class="nav-num">06</span> UEBA / Insider <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="07-powershell-lolbins.html"><span class="nav-num">07</span> PowerShell / LOLBins <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="08-ioc-hunting.html"><span class="nav-num">08</span> IOC Hunting <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="09-persistence.html"><span class="nav-num">09</span> Persistence <span class="nav-sev sev-h">HIGH</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟡 Standard</div>
+    <a class="nav-link" href="10-incident-reporting.html"><span class="nav-num">10</span> Incident Reporting <span class="nav-sev sev-m">MED</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">☁ Microsoft 365 Cloud</div>
+    <a class="nav-link" href="m365-11-cloud-account-takeover.html"><span class="nav-num">11</span> Cloud Account Takeover <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-12-entra-id-attacks.html"><span class="nav-num">12</span> Entra ID Attacks <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-13-exchange-bec.html"><span class="nav-num">13</span> Exchange Online BEC <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-14-sharepoint-exfil.html"><span class="nav-num">14</span> SharePoint Exfil &amp; Sharing <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="m365-15-intune-abuse.html"><span class="nav-num">15</span> Intune Admin Abuse <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-cheatsheet.html"><span class="nav-num">☁</span> M365 Cheat Sheet &amp; Lab <span class="nav-sev sev-m">REF</span></a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main-content">
+
+  <div class="scenario-header fade-in">
+    <div class="sc-eyebrow">
+      <span class="sc-num-badge">SCENARIO 13 / 15</span>
+      <span class="sc-sev-badge sev-c">CRITICAL</span>
+      <span class="sc-num-badge">☁ MICROSOFT 365 MODULE</span>
+    </div>
+    <div class="sc-title">Exchange Online BEC — Inbox Rules, Forwarding &amp; Internal Phishing</div>
+    <div class="sc-subtitle">Unified Audit Log (Exchange) · Message trace · mailbox persistence and lateral phishing from a trusted sender</div>
+    <div class="sc-tags"><span class="sc-tag ">Workload=Exchange</span><span class="sc-tag ">o365:reporting:messagetrace</span><span class="sc-tag t-red">T1114.003</span><span class="sc-tag t-red">T1564.008</span><span class="sc-tag t-orange">T1534</span><span class="sc-tag t-orange">T1114.002</span></div>
+  </div>
+
+  <div class="layer-tabs fade-in fade-in-1" role="tablist">
+    <button class="layer-tab" data-layer="u" role="tab" aria-controls="panel-u">
+      <span class="tab-icon">🧠</span> <span>UNDERSTAND</span>
+    </button>
+    <button class="layer-tab" data-layer="d" role="tab" aria-controls="panel-d">
+      <span class="tab-icon">🔍</span> <span>DETECT</span>
+    </button>
+    <button class="layer-tab" data-layer="h" role="tab" aria-controls="panel-h">
+      <span class="tab-icon">🎯</span> <span>HUNT LAB</span>
+    </button>
+    <button class="layer-tab" data-layer="a" role="tab" aria-controls="panel-a">
+      <span class="tab-icon">📋</span> <span>ACT</span>
+    </button>
+  </div>
+
+  <div id="panel-u" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="content-card">
+  <h3>📧 The scenario</h3>
+  <p>An attacker owns an Exchange Online mailbox. They read mail to learn who pays whom, hide their tracks with inbox rules, quietly forward everything outside, and then phish colleagues <strong>from a trusted internal address</strong>. Classic Business Email Compromise (BEC).</p>
+</div>
+<div class="content-card">
+  <h3>⛓ Typical mailbox attack chain</h3>
+  <table class="explain-table"><tr><th>Stage</th><th>What happens</th><th>Evidence</th></tr><tr><td>1. Credential theft</td><td>Phishing, credential stuffing, purchased creds</td><td>Outside your logs</td></tr><tr><td>2. Initial access</td><td>Sign-in through Entra ID</td><td><code>azure:aad:signin</code>, <code>appDisplayName="One Outlook Web"</code></td></tr><tr><td>3. Discovery</td><td>Read mail, find finance threads</td><td><code>MailItemsAccessed</code></td></tr><tr><td>4. Persistence &amp; defence evasion</td><td>Inbox rules, external forwarding, delegates</td><td><code>New-InboxRule</code>, <code>Set-InboxRule</code>, <code>Set-Mailbox</code>, <code>Add-MailboxPermission</code></td></tr><tr><td>5. Lateral movement</td><td>Phishing from the internal account</td><td><code>Send</code> + message trace</td></tr></table>
+
+</div>
+<div class="content-card">
+  <h3>🗂 Three log sources</h3>
+  <table class="explain-table"><tr><th>Source</th><th>Sourcetype</th><th>Answers</th></tr><tr><td>Entra ID sign-in</td><td>azure:aad:signin</td><td>Who, from where, success?</td></tr><tr><td>Unified Audit Log</td><td>o365:management:activity (Workload=Exchange)</td><td>What was done inside the mailbox</td></tr><tr><td>Message trace</td><td>o365:reporting:messagetrace</td><td>Who received the mail, was it delivered</td></tr></table>
+
+</div>
+<div class="content-card">
+  <h3>⚙ Exchange operations that matter</h3>
+  <table class="explain-table"><tr><th>Operation</th><th>Meaning</th><th>Why you care</th></tr><tr><td>MailItemsAccessed</td><td>Mail items read (bind / sync)</td><td>Did the attacker read sensitive mail? Needed for GDPR breach scoping</td></tr><tr><td>Send</td><td>Message sent</td><td>Phishing from an internal account</td></tr><tr><td>New-InboxRule</td><td>Rule created</td><td>Delete replies / conditional forward</td></tr><tr><td>Set-InboxRule</td><td>Rule changed</td><td>Stealth: weaponise an old rule</td></tr><tr><td>Set-Mailbox</td><td>Mailbox settings incl. forwarding</td><td>Silent forward of <em>all</em> mail</td></tr><tr><td>Add-MailboxPermission</td><td>Delegate (FullAccess) granted</td><td>Persistence that survives a password reset</td></tr></table>
+
+</div>
+<div class="content-card">
+  <h3>🔍 Reading rule parameters</h3>
+  <p>In raw UAL events the rule settings live in a <code>Parameters{}</code> array of <code>Name</code>/<code>Value</code> pairs. The detections below zip them together with <code>mvzip</code> and pull out <code>Name</code>, <code>DeleteMessage</code>, <code>ForwardTo</code>, <code>RedirectTo</code>, <code>MoveToFolder</code>, <code>SubjectContainsWords</code>. For <code>Set-InboxRule</code> only <em>changed</em> parameters are logged — a missing field does not mean it was removed.</p><p><strong>Red flags:</strong> <code>DeleteMessage=True</code>, forward/redirect to an external domain, moves to obscure folders (<em>RSS Subscriptions</em>, <em>Conversation History</em>), rule names like <code>.</code>, <code>..</code>, <code>Archive</code>, <code>Cleanup</code>, created outside business hours.</p>
+</div>
+<div class="alert alert-danger">
+  <span class="alert-icon">📤</span>
+  <div><strong>Mailbox-level forwarding</strong> (<code>Set-Mailbox</code> → <code>ForwardingSmtpAddress</code>) forwards <em>every</em> message with no conditions. With <code>DeliverToMailboxAndForward=False</code> the victim never even sees the mail.</div>
+</div>
+
+  </div>
+  <div id="panel-d" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:0 0 .75rem;color:var(--text-primary)">Query 1 — Outlook Web sign-ins outside the usual locations</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">OWA access by location</span>
+    <span class="spl-meta">triage</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">appDisplayName</span>=<span class="st">"One Outlook Web"</span> <span class="st">"status.errorCode"</span>=<span class="nm">0</span>
+<span class="op">|</span> <span class="fn">stats</span> count <span class="fn">min</span>(_time) <span class="kw">as</span> first <span class="kw">max</span>(_time) <span class="kw">as</span> last <span class="fn">values</span>(ipAddress) <span class="kw">as</span> ips
+        <span class="kw">by</span> userPrincipalName location.city location.countryOrRegion
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">first</span>=<span class="fn">strftime</span>(first,<span class="st">"%F %T"</span>), <span class="fd">last</span>=<span class="fn">strftime</span>(last,<span class="st">"%F %T"</span>)
+<span class="op">|</span> <span class="fn">sort</span> userPrincipalName - count</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 2 — Malicious inbox rule (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">New / changed inbox rule · delete, forward, hide</span>
+    <span class="spl-meta">earliest=-1h · schedule */15</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange Operation <span class="kw">IN</span> (<span class="st">"New-InboxRule"</span>, <span class="st">"Set-InboxRule"</span>, <span class="st">"UpdateInboxRules"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">pz</span>=<span class="fn">mvzip</span>(<span class="fd">'Parameters{}.Name'</span>, <span class="fd">'Parameters{}.Value'</span>, <span class="st">"="</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">RuleName</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^Name="</span>)), <span class="nm">0</span>), <span class="st">"^Name="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">DeleteMessage</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^DeleteMessage="</span>)), <span class="nm">0</span>), <span class="st">"^DeleteMessage="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">ForwardTo</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^ForwardTo="</span>)), <span class="nm">0</span>), <span class="st">"^ForwardTo="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">RedirectTo</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^RedirectTo="</span>)), <span class="nm">0</span>), <span class="st">"^RedirectTo="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">ForwardAsAttachment</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^ForwardAsAttachmentTo="</span>)), <span class="nm">0</span>), <span class="st">"^ForwardAsAttachmentTo="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">MoveToFolder</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^MoveToFolder="</span>)), <span class="nm">0</span>), <span class="st">"^MoveToFolder="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">SubjectContainsWords</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^SubjectContainsWords="</span>)), <span class="nm">0</span>), <span class="st">"^SubjectContainsWords="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">FromSenders</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^From="</span>)), <span class="nm">0</span>), <span class="st">"^From="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">fwd</span>=<span class="fn">coalesce</span>(ForwardTo, RedirectTo, ForwardAsAttachment)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">reasons</span>=<span class="fn">mvappend</span>(
+    <span class="kw">if</span>(<span class="fn">match</span>(DeleteMessage, <span class="st">"(?i)true"</span>), <span class="st">"deletes mail"</span>, <span class="kw">null</span>()),
+    <span class="kw">if</span>(<span class="fn">isnotnull</span>(fwd) <span class="kw">AND</span> <span class="kw">NOT</span> <span class="fn">match</span>(fwd, <span class="st">"(?i)@corvex\.example"</span>), <span class="st">"external forward"</span>, <span class="kw">null</span>()),
+    <span class="kw">if</span>(<span class="fn">match</span>(MoveToFolder, <span class="st">"(?i)(rss|conversation history|archive|junk)"</span>), <span class="st">"hides in obscure folder"</span>, <span class="kw">null</span>()),
+    <span class="kw">if</span>(<span class="fn">match</span>(RuleName, <span class="st">"^[\.\s,;]{1,3}$"</span>), <span class="st">"deceptive rule name"</span>, <span class="kw">null</span>()),
+    <span class="kw">if</span>(<span class="fn">match</span>(SubjectContainsWords, <span class="st">"(?i)(invoice|payment|bank|wire|password|urgent)"</span>), <span class="st">"finance keywords"</span>, <span class="kw">null</span>()))
+<span class="op">|</span> <span class="fn">where</span> <span class="fn">mvcount</span>(reasons)&gt;<span class="nm">0</span>
+<span class="op">|</span> <span class="fn">table</span> _time UserId ClientIP Operation RuleName reasons DeleteMessage fwd MoveToFolder SubjectContainsWords FromSenders</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>mvzip(Parameters{}.Name, Parameters{}.Value, &quot;=&quot;)</td><td>Pairs each parameter name with its value: <code>DeleteMessage=True</code></td></tr><tr><td>mvfilter(match(pz, &quot;^Name=&quot;))</td><td>Selects one parameter from the zipped list; <code>replace</code> strips the prefix</td></tr><tr><td>reasons</td><td>Multi-value explanation of <em>why</em> the rule fired — paste straight into the notable</td></tr><tr><td>@corvex\.example</td><td>Replace with your accepted domains</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 3 — Mailbox-level forwarding to an external address (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Set-Mailbox forwarding</span>
+    <span class="spl-meta">earliest=-1h · schedule */15</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange <span class="fd">Operation</span>=<span class="st">"Set-Mailbox"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">pz</span>=<span class="fn">mvzip</span>(<span class="fd">'Parameters{}.Name'</span>, <span class="fd">'Parameters{}.Value'</span>, <span class="st">"="</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">ForwardingSmtpAddress</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^ForwardingSmtpAddress="</span>)), <span class="nm">0</span>), <span class="st">"^ForwardingSmtpAddress="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">ForwardingAddress</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^ForwardingAddress="</span>)), <span class="nm">0</span>), <span class="st">"^ForwardingAddress="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">DeliverToMailboxAndForward</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^DeliverToMailboxAndForward="</span>)), <span class="nm">0</span>), <span class="st">"^DeliverToMailboxAndForward="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">target</span>=<span class="fn">coalesce</span>(ForwardingSmtpAddress, ForwardingAddress)
+<span class="op">|</span> <span class="fn">where</span> <span class="fn">isnotnull</span>(target) <span class="kw">AND</span> <span class="kw">NOT</span> <span class="fn">match</span>(target, <span class="st">"(?i)@corvex\.example"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">stealth</span>=<span class="kw">if</span>(<span class="fn">match</span>(DeliverToMailboxAndForward, <span class="st">"(?i)false"</span>), <span class="st">"YES - victim does not receive mail"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">free_mail</span>=<span class="kw">if</span>(<span class="fn">match</span>(target, <span class="st">"(?i)(gmail|outlook|hotmail|proton|yahoo|gmx|tutanota)"</span>), <span class="st">"YES"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">table</span> _time UserId ClientIP target stealth free_mail</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 4 — Delegate / FullAccess granted</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Add-MailboxPermission</span>
+    <span class="spl-meta">earliest=-24h</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange Operation <span class="kw">IN</span> (<span class="st">"Add-MailboxPermission"</span>, <span class="st">"Add-RecipientPermission"</span>, <span class="st">"Add-MailboxFolderPermission"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">pz</span>=<span class="fn">mvzip</span>(<span class="fd">'Parameters{}.Name'</span>, <span class="fd">'Parameters{}.Value'</span>, <span class="st">"="</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">Mailbox</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^Identity="</span>)), <span class="nm">0</span>), <span class="st">"^Identity="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">Trustee</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^User="</span>)), <span class="nm">0</span>), <span class="st">"^User="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">AccessRights</span>=<span class="fn">replace</span>(<span class="fn">mvindex</span>(<span class="fn">mvfilter</span>(<span class="fn">match</span>(pz, <span class="st">"^AccessRights="</span>)), <span class="nm">0</span>), <span class="st">"^AccessRights="</span>, <span class="st">""</span>)
+<span class="op">|</span> <span class="fn">table</span> _time UserId ClientIP Operation Mailbox Trustee AccessRights</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 5 — Bulk mail access from a non-corporate IP</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">MailItemsAccessed volume · off-network</span>
+    <span class="spl-meta">earliest=-24h · uses corp_egress_ips.csv</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange <span class="fd">Operation</span>=MailItemsAccessed
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">src</span>=<span class="fn">coalesce</span>(ClientIPAddress, ClientIP)
+<span class="op">|</span> <span class="fn">lookup</span> corp_egress_ips.csv ip <span class="kw">as</span> src <span class="kw">OUTPUT</span> label <span class="kw">as</span> corp_network
+<span class="op">|</span> <span class="fn">where</span> <span class="fn">isnull</span>(corp_network)
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">sum</span>(OperationCount) <span class="kw">as</span> items_accessed count <span class="kw">as</span> events <span class="fn">min</span>(_time) <span class="kw">as</span> first <span class="kw">max</span>(_time) <span class="kw">as</span> last <span class="kw">by</span> UserId src
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">items_accessed</span>&gt;=<span class="nm">200</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">first</span>=<span class="fn">strftime</span>(first,<span class="st">"%F %T"</span>), <span class="fd">last</span>=<span class="fn">strftime</span>(last,<span class="st">"%F %T"</span>)
+<span class="op">|</span> <span class="fn">sort</span> - items_accessed</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>OperationCount</td><td>One event can represent hundreds of item reads — sum it, don't count events</td></tr><tr><td>corp_egress_ips.csv</td><td>Ships with the lab app; list your egress / VPN ranges so off-network access stands out</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 6 — Internal phishing burst from one mailbox (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Send burst · new IP or not saved to Sent Items</span>
+    <span class="spl-meta">earliest=-1h · schedule */10</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange <span class="fd">Operation</span>=Send
+<span class="op">|</span> <span class="fn">bin</span> _time <span class="kw">span</span>=10m
+<span class="op">|</span> <span class="fn">stats</span> count <span class="kw">as</span> sends <span class="fn">dc</span>(Item.Subject) <span class="kw">as</span> subjects <span class="fn">values</span>(Item.Subject) <span class="kw">as</span> subject <span class="fn">values</span>(ClientIP) <span class="kw">as</span> ips
+        <span class="fn">values</span>(SaveToSentItems) <span class="kw">as</span> saved <span class="kw">by</span> _time UserId
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">hidden</span>=<span class="kw">if</span>(<span class="fn">isnotnull</span>(<span class="fn">mvfind</span>(saved, <span class="st">"(?i)false"</span>)), <span class="st">"YES"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">sends</span>&gt;=<span class="nm">3</span> <span class="kw">OR</span> <span class="fd">hidden</span>=<span class="st">"YES"</span>
+<span class="op">|</span> <span class="fn">table</span> _time UserId sends subject ips hidden</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>SaveToSentItems=false</td><td>Attacker keeps the Sent folder clean so the victim notices nothing</td></tr><tr><td>ips</td><td>Compare with the sign-in IP — attackers often switch to a VPN to send</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 7 — Blast radius with message trace</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Who received it, who replied</span>
+    <span class="spl-meta">pivot on subject</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:reporting:messagetrace"</span> <span class="fd">Subject</span>=<span class="st">"*&lt;PHISH_SUBJECT_KEYWORDS&gt;*"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">direction</span>=<span class="kw">if</span>(<span class="fn">match</span>(Subject, <span class="st">"(?i)^(RE|AW|FW|FWD|WG):"</span>), <span class="st">"reply / forward"</span>, <span class="st">"original"</span>)
+<span class="op">|</span> <span class="fn">table</span> Received SenderAddress RecipientAddress Subject Status FromIP direction
+<span class="op">|</span> <span class="fn">sort</span> Received</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 8 — Replies auto-deleted by a rule</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Rule-driven deletes / moves</span>
+    <span class="spl-meta">pivot</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange Operation <span class="kw">IN</span> (<span class="st">"MoveToDeletedItems"</span>, <span class="st">"SoftDelete"</span>, <span class="st">"HardDelete"</span>)
+  <span class="fd">ClientInfoString</span>=<span class="st">"*Inbox Rule*"</span>
+<span class="op">|</span> <span class="fn">table</span> _time UserId Operation Item.Subject ClientInfoString</div>
+</div>
+<div class="log-block">
+  <div class="log-header">o365:management:activity — New-InboxRule (Parameters trimmed)</div>
+  <div class="log-body">Operation=<span class="la">New-InboxRule</span>  UserId=<span class="lh">daniel.kovacs@corvex.example</span>  ClientIP=<span class="la">203.0.113.45</span>
+Parameters{}: Name=<span class="lh">"."</span>  SubjectContainsWords=<span class="la">payment;invoice;bank</span>
+              MoveToFolder=<span class="la">RSS Subscriptions</span>  MarkAsRead=True  StopProcessingRules=True</div>
+</div>
+
+  </div>
+  <div id="panel-h" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="alert alert-info">
+  <span class="alert-icon">🧪</span>
+  <div>Dataset: <code>index=m365</code>, <strong>All time</strong>. All Corvex staff connect from HQ (<code>192.0.2.10</code>) — any other IP on Exchange activity deserves a look.</div>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H1</span> Which inbox rules were created, by whom, and what does each one do?</div>
+  <div class="hunt-hint">💡 Think first: Operation <code>New-InboxRule</code>; read the <code>Parameters{}</code> pairs.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange <span class="fd">Operation</span>=New-InboxRule
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">pz</span>=<span class="fn">mvzip</span>(<span class="fd">'Parameters{}.Name'</span>, <span class="fd">'Parameters{}.Value'</span>, <span class="st">"="</span>)
+<span class="op">|</span> <span class="fn">table</span> _time UserId ClientIP pz</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer">Two rules on <code>daniel.kovacs@corvex.example</code> from <code>203.0.113.45</code>: <strong>"."</strong> moves mail with <em>payment / invoice / bank</em> to <em>RSS Subscriptions</em> and marks it read; <strong>"Archive Sync"</strong> deletes all mail from Lena Moreau, Omar Haddad and Maya Ross (the people he is about to phish).</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H2</span> Where is the whole mailbox being forwarded, and does the victim still receive his mail?</div>
+  <div class="hunt-hint">💡 Think first: <code>Set-Mailbox</code>, <code>ForwardingSmtpAddress</code>, <code>DeliverToMailboxAndForward</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=Exchange <span class="fd">Operation</span>=Set-Mailbox
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">pz</span>=<span class="fn">mvzip</span>(<span class="fd">'Parameters{}.Name'</span>, <span class="fd">'Parameters{}.Value'</span>, <span class="st">"="</span>)
+<span class="op">|</span> <span class="fn">table</span> _time UserId ClientIP pz</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>smtp:ledger.k7vq@protonmail.com</code> with <code>DeliverToMailboxAndForward=False</code> — Daniel no longer receives his own mail.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H3</span> How many mail items did the attacker access from the spray IP?</div>
+  <div class="hunt-hint">💡 Think first: sum <code>OperationCount</code>, not event count.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Operation</span>=MailItemsAccessed <span class="fd">ClientIPAddress</span>!=<span class="st">"192.0.2.10"</span>
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">sum</span>(OperationCount) <span class="kw">as</span> items count <span class="kw">as</span> events <span class="kw">by</span> UserId ClientIPAddress</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><strong>1,831</strong> items in 6 events from <code>203.0.113.45</code> (02:59–03:09) — plus 1 more later from <code>198.51.100.23</code>.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H4</span> What was the phishing subject, from which IP was it sent, and how many colleagues received it?</div>
+  <div class="hunt-hint">💡 Think first: <code>Send</code> in the UAL, then message trace.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:reporting:messagetrace"</span> <span class="fd">SenderAddress</span>=<span class="st">"daniel.kovacs@corvex.example"</span> <span class="fd">FromIP</span>!=<span class="st">"192.0.2.10"</span>
+<span class="op">|</span> <span class="fn">table</span> Received SenderAddress RecipientAddress Subject Status FromIP</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><em>"Action required: updated supplier bank details"</em>, sent from <code>198.51.100.23</code> (attacker VPN — different from the sign-in IP) with <code>SaveToSentItems=false</code>, delivered to <strong>4</strong> colleagues.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H5</span> Who replied, what happened to the reply, and when did the attacker read it?</div>
+  <div class="hunt-hint">💡 Think first: message trace for <code>RE:</code>; then <code>MoveToDeletedItems</code> and <code>MailItemsAccessed</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 (<span class="kw">sourcetype</span>=<span class="st">"o365:reporting:messagetrace"</span> <span class="fd">Subject</span>=<span class="st">"RE:*supplier bank*"</span>) <span class="kw">OR</span> (<span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">UserId</span>=<span class="st">"daniel.kovacs@corvex.example"</span> Operation <span class="kw">IN</span> (MoveToDeletedItems, MailItemsAccessed) <span class="fd">ClientIP</span>=<span class="st">"198.51.100.23"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">what</span>=<span class="fn">coalesce</span>(Operation, <span class="st">"TRACE "</span>.SenderAddress.<span class="st">" -&gt; "</span>.RecipientAddress)
+<span class="op">|</span> <span class="fn">table</span> _time <span class="kw">sourcetype</span> what Item.Subject Folders{}.Path
+<span class="op">|</span> <span class="fn">sort</span> _time</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>omar.haddad@corvex.example</code> replied at 03:57:14. The <em>Archive Sync</em> rule moved it to <code>\Deleted Items</code> one second later; the attacker read it at <strong>2026-11-03 04:03:14</strong> from <code>198.51.100.23</code>.</div></details>
+</div>
+
+  </div>
+  <div id="panel-a" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="runbook-phase">
+  <div class="phase-header ph-1">🔍 Phase 1 — Validate <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Confirm the rule / forwarding was created from a non-corporate IP or outside hours</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Correlate with Entra ID sign-in for the same IP (Scenario 11 Query 6)</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Ask the user whether they created the rule — via phone, not e-mail</div></div></div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-2">📊 Phase 2 — Scope <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Sum <code>MailItemsAccessed</code> from attacker IPs — data-exposure assessment (GDPR)</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">How long was forwarding active? Pull message trace to the external address for that window</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">List all recipients of mail sent from attacker IPs; flag replies and clicks</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Check <code>Sent Items</code> and <code>Deleted Items</code> for hidden traffic</div></div></div>
+</div>
+<div class="dt-box">
+  <div class="dt-title">🌳 TP / FP Decision Tree</div>
+  <div class="dt-q">Rule deletes, hides or forwards mail externally?</div><div class="dt-n">✗ No → Likely user productivity rule — close</div><div class="dt-y">✓ Yes → Continue</div><div class="dt-q">Created from corporate IP during business hours, user confirms?</div><div class="dt-y">✓ Yes → Benign — document</div><div class="dt-n">✗ No → TRUE POSITIVE (BEC) — contain</div><div class="dt-q">Were internal phishing mails sent from the mailbox?</div><div class="dt-y">✓ Yes → Escalate: notify recipients, finance hold on payment changes</div><div class="dt-n">✗ No → Contain and monitor 72h</div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-4">🚨 Phase 3 — Contain &amp; recover <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Block sign-in, revoke sessions and tokens, reset password</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Remove malicious inbox rules and clear <code>ForwardingSmtpAddress</code></div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Remove unwanted delegates (<code>Add-MailboxPermission</code> trustees)</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Warn every recipient; Finance verifies any bank-detail change by phone</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Purge the phishing mail from recipient mailboxes</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Block automatic external forwarding with an outbound spam policy</div></div></div>
+</div>
+<div class="mitre-box">
+  <div class="mitre-title">⊞ MITRE ATT&amp;CK MAPPING</div>
+  <div class="mitre-grid"><div class="mitre-item"><div class="mitre-id">T1114.003</div><div class="mitre-name">Email Forwarding Rule</div></div><div class="mitre-item"><div class="mitre-id">T1564.008</div><div class="mitre-name">Hide Artifacts: Email Hiding Rules</div></div><div class="mitre-item"><div class="mitre-id">T1114.002</div><div class="mitre-name">Remote Email Collection</div></div><div class="mitre-item"><div class="mitre-id">T1534</div><div class="mitre-name">Internal Spearphishing</div></div><div class="mitre-item"><div class="mitre-id">T1098.002</div><div class="mitre-name">Additional Email Delegate Permissions</div></div><div class="mitre-item"><div class="mitre-id">T1078.004</div><div class="mitre-name">Valid Accounts: Cloud Accounts</div></div></div>
+</div>
+
+  </div>
+
+  <div class="sc-nav"><a class="sc-nav-btn prev" href="m365-12-entra-id-attacks.html"><span>←</span><div><div class="sc-nav-label">Previous</div><div class="sc-nav-title">12. Entra ID Identity Attacks</div></div></a><a class="sc-nav-btn next" href="m365-14-sharepoint-exfil.html"><div><div class="sc-nav-label">Next</div><div class="sc-nav-title">14. SharePoint Exfil &amp; Sharing</div></div><span>→</span></a></div>
+
+</main>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

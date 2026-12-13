@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>SharePoint &amp;amp; OneDrive — Data Exfiltration and Weaponised Sharing — SOC Splunk Guide</title>
+<link rel="stylesheet" href="../assets/css/style.css"/>
+<style>
+@media print {
+  .sidebar,.site-header,.layer-tabs,.sc-nav,.progress-bar { display:none!important; }
+  .main-content { margin:0;padding:1rem; }
+  .layer-panel { display:block!important; }
+  .phase-steps { display:block!important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <button class="btn-icon mobile-menu-btn" id="mobile-menu" aria-label="Menu">☰</button>
+  <div class="header-logo">
+    <div class="logo-icon">🛡</div>
+    SOC <span>Splunk</span> Guide
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-actions">
+    <a class="btn-icon" href="../index.html" data-tip="Dashboard" aria-label="Dashboard">⊞</a>
+    <button class="btn-icon" id="theme-toggle" data-tip="Toggle theme" aria-label="Toggle theme">◑</button>
+    <button class="btn-icon" id="print-btn" data-tip="Print scenario" aria-label="Print">⎙</button>
+    <a class="btn-icon" href="https://github.com/Mohammad-Amjadi-pentest2/soc-splunk-guide" target="_blank" aria-label="GitHub">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<!-- Progress bar -->
+<div class="progress-bar"><div class="progress-fill"></div></div>
+
+
+<nav class="sidebar" aria-label="Site navigation">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a class="nav-link" href="../index.html">⊞ Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🔴 Critical</div>
+    <a class="nav-link" href="01-brute-force.html"><span class="nav-num">01</span> Brute Force &amp; Spray <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="02-dns-analysis.html"><span class="nav-num">02</span> DNS Tunneling / DGA <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="03-lateral-movement.html"><span class="nav-num">03</span> Lateral Movement <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="04-data-exfiltration.html"><span class="nav-num">04</span> Data Exfiltration <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="05-alert-triage.html"><span class="nav-num">05</span> Alert Triage <span class="nav-sev sev-c">CRIT</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟠 High</div>
+    <a class="nav-link" href="06-ueba.html"><span class="nav-num">06</span> UEBA / Insider <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="07-powershell-lolbins.html"><span class="nav-num">07</span> PowerShell / LOLBins <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="08-ioc-hunting.html"><span class="nav-num">08</span> IOC Hunting <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="09-persistence.html"><span class="nav-num">09</span> Persistence <span class="nav-sev sev-h">HIGH</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟡 Standard</div>
+    <a class="nav-link" href="10-incident-reporting.html"><span class="nav-num">10</span> Incident Reporting <span class="nav-sev sev-m">MED</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">☁ Microsoft 365 Cloud</div>
+    <a class="nav-link" href="m365-11-cloud-account-takeover.html"><span class="nav-num">11</span> Cloud Account Takeover <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-12-entra-id-attacks.html"><span class="nav-num">12</span> Entra ID Attacks <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-13-exchange-bec.html"><span class="nav-num">13</span> Exchange Online BEC <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-14-sharepoint-exfil.html"><span class="nav-num">14</span> SharePoint Exfil &amp; Sharing <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="m365-15-intune-abuse.html"><span class="nav-num">15</span> Intune Admin Abuse <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-cheatsheet.html"><span class="nav-num">☁</span> M365 Cheat Sheet &amp; Lab <span class="nav-sev sev-m">REF</span></a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main-content">
+
+  <div class="scenario-header fade-in">
+    <div class="sc-eyebrow">
+      <span class="sc-num-badge">SCENARIO 14 / 15</span>
+      <span class="sc-sev-badge sev-h">HIGH</span>
+      <span class="sc-num-badge">☁ MICROSOFT 365 MODULE</span>
+    </div>
+    <div class="sc-title">SharePoint &amp; OneDrive — Data Exfiltration and Weaponised Sharing</div>
+    <div class="sc-subtitle">Unified Audit Log (SharePoint) · bulk download via CLI tools · OneNote lure shared with partners · supply-chain phishing</div>
+    <div class="sc-tags"><span class="sc-tag ">Workload=SharePoint</span><span class="sc-tag ">FileDownloaded</span><span class="sc-tag ">AddedToSecureLink</span><span class="sc-tag t-red">T1530</span><span class="sc-tag t-orange">T1567</span><span class="sc-tag t-orange">T1199</span></div>
+  </div>
+
+  <div class="layer-tabs fade-in fade-in-1" role="tablist">
+    <button class="layer-tab" data-layer="u" role="tab" aria-controls="panel-u">
+      <span class="tab-icon">🧠</span> <span>UNDERSTAND</span>
+    </button>
+    <button class="layer-tab" data-layer="d" role="tab" aria-controls="panel-d">
+      <span class="tab-icon">🔍</span> <span>DETECT</span>
+    </button>
+    <button class="layer-tab" data-layer="h" role="tab" aria-controls="panel-h">
+      <span class="tab-icon">🎯</span> <span>HUNT LAB</span>
+    </button>
+    <button class="layer-tab" data-layer="a" role="tab" aria-controls="panel-a">
+      <span class="tab-icon">📋</span> <span>ACT</span>
+    </button>
+  </div>
+
+  <div id="panel-u" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="content-card">
+  <h3>📁 Why SharePoint is a target</h3>
+  <p>SharePoint Online is the organisation's file store (OneDrive is the personal flavour). Data lives in top-level containers called <strong>Sites</strong>, each usually tied to a Microsoft 365 group. Sign-in goes through Entra ID, so one compromised account exposes <em>every</em> file it can reach: network diagrams and keys on the IT site, confidential reports on Finance, customer lists on Sales.</p><p>It is both an <strong>exfiltration target</strong> and a <strong>phishing delivery platform</strong> — sharing notifications come from the victim's real account via Microsoft infrastructure, so filters and people trust them.</p>
+</div>
+<div class="content-card">
+  <h3>🔐 Sign-in chain</h3>
+  <p>Normal flow: Microsoft 365 portal → SharePoint sign-in → automatic <em>Office 365 Shell WCSS-Client</em> sign-ins when switching apps. For SharePoint monitoring, focus on the SharePoint sign-in itself. Do not dismiss IPv6 sources as FPs by default.</p>
+</div>
+<div class="content-card">
+  <h3>🧾 Key UAL fields (<code>Workload=SharePoint</code>)</h3>
+  <table class="explain-table"><tr><th>Field</th><th>Meaning</th></tr><tr><td><code>Operation</code></td><td>Action</td></tr><tr><td><code>UserId</code></td><td>Actor (internal or guest)</td></tr><tr><td><code>SiteUrl</code>, <code>SourceRelativeUrl</code></td><td>Site and folder</td></tr><tr><td><code>SourceFileName</code></td><td>File name</td></tr><tr><td><code>ObjectId</code></td><td>Full file URL</td></tr><tr><td><code>ApplicationDisplayName</code>, <code>UserAgent</code></td><td>Tool behind the action — browser, OneDrive sync, rclone…</td></tr><tr><td><code>TargetUserOrGroupName</code></td><td>Sharing recipient</td></tr><tr><td><code>CorrelationId</code></td><td>Links a link-use event to the file access it caused</td></tr></table>
+<div class="alert alert-warn">
+  <span class="alert-icon">⚠</span>
+  <div><code>ClientIP</code> and <code>UserAgent</code> (e.g. <code>MSWAC</code>) are often Microsoft's own servers rendering the file, not the user.</div>
+</div>
+
+</div>
+<div class="content-card">
+  <h3>⚙ Operations</h3>
+  <table class="explain-table"><tr><th>Operation</th><th>Use</th></tr><tr><td>FileUploaded / FileCreated</td><td>Malicious file planted</td></tr><tr><td>FileModified</td><td>Backdooring an existing file</td></tr><tr><td>FileAccessed / FileDownloaded</td><td>Most incidents — viewing and taking data (folder download = one event per file)</td></tr><tr><td>FileDeleted / FileRecycled</td><td>Audit &amp; compliance, destruction</td></tr><tr><td>AddedToSecureLink / AnonymousLinkCreated</td><td>Shared with external user / anyone link</td></tr><tr><td>SharingSet</td><td>Internal share</td></tr><tr><td>SecureLinkUsed / AnonymousLinkUsed</td><td>Link opened — usually followed by FileAccessed with the same CorrelationId</td></tr></table>
+
+</div>
+<div class="content-card">
+  <h3>📤 Three exfiltration paths</h3>
+  <ol><li><strong>Browser view</strong> — one <code>FileAccessed</code> per file; looks like a normal user.</li><li><strong>Download via GUI</strong> — <code>FileDownloaded</code> spikes; alert on volume vs baseline.</li><li><strong>Download via app</strong> — OneDrive client or CLI tools such as <code>rclone</code> for bulk dumps. Users rarely use CLI tools: alert on a <em>new application per user</em> via <code>ApplicationDisplayName</code> / <code>UserAgent</code>.</li><li><strong>Share</strong> — external or anonymous links, then link use.</li></ol>
+</div>
+<div class="alert alert-danger">
+  <span class="alert-icon">🎣</span>
+  <div><strong>SharePoint as attack tool:</strong> a compromised account (e.g. a customer-relations manager) uploads a OneNote with a malicious link and shares it with partners. If recipients are not warned in time, it becomes a supply-chain attack.</div>
+</div>
+
+  </div>
+  <div id="panel-d" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:0 0 .75rem;color:var(--text-primary)">Query 1 — SharePoint sign-ins by location</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">SharePoint access geography</span>
+    <span class="spl-meta">triage</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">appDisplayName</span>=<span class="st">"SharePoint Online Web Client Extensibility"</span> <span class="st">"status.errorCode"</span>=<span class="nm">0</span>
+<span class="op">|</span> <span class="fn">stats</span> count <span class="fn">values</span>(ipAddress) <span class="kw">as</span> ips <span class="fn">values</span>(deviceDetail.isManaged) <span class="kw">as</span> managed <span class="kw">by</span> userPrincipalName location.city location.countryOrRegion
+<span class="op">|</span> <span class="fn">sort</span> userPrincipalName</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 2 — Bulk download spike (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">FileDownloaded volume per user</span>
+    <span class="spl-meta">earliest=-1h · schedule */15</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> Workload <span class="kw">IN</span> (SharePoint, OneDrive)
+  Operation <span class="kw">IN</span> (FileDownloaded, FileSyncDownloadedFull) <span class="kw">earliest</span>=-1h
+<span class="op">|</span> <span class="fn">stats</span> count <span class="kw">as</span> downloads <span class="fn">dc</span>(SourceFileName) <span class="kw">as</span> files <span class="fn">dc</span>(SiteUrl) <span class="kw">as</span> sites
+        <span class="fn">values</span>(ApplicationDisplayName) <span class="kw">as</span> apps <span class="fn">values</span>(UserAgent) <span class="kw">as</span> agents <span class="fn">values</span>(ClientIP) <span class="kw">as</span> ips <span class="kw">by</span> UserId
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">downloads</span>&gt;=<span class="nm">25</span>
+<span class="op">|</span> <span class="fn">sort</span> - downloads</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 3 — Dangerous or first-seen download tool (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">CLI / scripted access to SharePoint</span>
+    <span class="spl-meta">earliest=-30d · schedule hourly</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> Workload <span class="kw">IN</span> (SharePoint, OneDrive) Operation <span class="kw">IN</span> (FileDownloaded, FileAccessed, FileUploaded)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">tool</span>=<span class="fn">coalesce</span>(ApplicationDisplayName, UserAgent)
+<span class="op">|</span> <span class="fn">stats</span> count <span class="fn">min</span>(_time) <span class="kw">as</span> first_seen <span class="kw">max</span>(_time) <span class="kw">as</span> last_seen <span class="fn">values</span>(ClientIP) <span class="kw">as</span> ips <span class="kw">by</span> UserId tool
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">cli</span>=<span class="kw">if</span>(<span class="fn">match</span>(tool, <span class="st">"(?i)(rclone|curl|wget|python|powershell|go-http|aria2|axios|postman)"</span>), <span class="st">"YES"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">new_tool</span>=<span class="kw">if</span>(<span class="fd">first_seen</span>&gt;=<span class="fn">relative_time</span>(<span class="fn">now</span>(), <span class="st">"-24h"</span>), <span class="st">"YES"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">cli</span>=<span class="st">"YES"</span> <span class="kw">OR</span> (<span class="fd">new_tool</span>=<span class="st">"YES"</span> <span class="kw">AND</span> <span class="fd">count</span>&gt;=<span class="nm">10</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">first_seen</span>=<span class="fn">strftime</span>(first_seen,<span class="st">"%F %T"</span>), <span class="fd">last_seen</span>=<span class="fn">strftime</span>(last_seen,<span class="st">"%F %T"</span>)</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>coalesce(ApplicationDisplayName, UserAgent)</td><td>Some events carry only one of the two</td></tr><tr><td>relative_time(now(), &quot;-24h&quot;)</td><td>Tool first seen for this user in the last day — the baseline is the 30-day search window</td></tr><tr><td>cli=YES</td><td>Known bulk tools are suspicious regardless of baseline</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 4 — External sharing (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Shared outside the organisation</span>
+    <span class="spl-meta">earliest=-1h · schedule */15</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> Workload <span class="kw">IN</span> (SharePoint, OneDrive)
+  Operation <span class="kw">IN</span> (AddedToSecureLink, AnonymousLinkCreated, SharingInvitationCreated, SharingSet)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">recipient</span>=<span class="fn">coalesce</span>(TargetUserOrGroupName, <span class="st">"ANYONE-LINK"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">scope</span>=<span class="kw">case</span>(<span class="fd">Operation</span>=<span class="st">"AnonymousLinkCreated"</span>, <span class="st">"ANONYMOUS"</span>,
+                  <span class="fn">match</span>(recipient, <span class="st">"(?i)@corvex\.example$"</span>), <span class="st">"internal"</span>,
+                  <span class="kw">true</span>(), <span class="st">"EXTERNAL"</span>)
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">scope</span>!=<span class="st">"internal"</span>
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">values</span>(recipient) <span class="kw">as</span> recipients <span class="fn">dc</span>(recipient) <span class="kw">as</span> n <span class="kw">by</span> _time UserId SourceFileName ObjectId scope</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 5 — Link opened → file accessed (CorrelationId)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Link use chained to access</span>
+    <span class="spl-meta">pivot</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=SharePoint Operation <span class="kw">IN</span> (SecureLinkUsed, AnonymousLinkUsed, FileAccessed)
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">values</span>(Operation) <span class="kw">as</span> ops <span class="fn">values</span>(UserId) <span class="kw">as</span> users <span class="fn">values</span>(SourceFileName) <span class="kw">as</span> file <span class="fn">min</span>(_time) <span class="kw">as</span> time <span class="kw">by</span> CorrelationId
+<span class="op">|</span> <span class="fn">where</span> <span class="fn">mvcount</span>(ops)&gt;<span class="nm">1</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">time</span>=<span class="fn">strftime</span>(time,<span class="st">"%F %T"</span>)</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 6 — Malicious file response pack</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">① Patient zero — who uploaded it</span>
+    <span class="spl-meta">replace BADFILE</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> Operation <span class="kw">IN</span> (FileUploaded, FileCreated, FileModified) <span class="fd">ObjectId</span>=<span class="st">"*BADFILE*"</span>
+<span class="op">|</span> <span class="fn">table</span> _time UserId ClientIP Operation ObjectId</div>
+</div>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">② Who it was shared with — notify them</span>
+    <span class="spl-meta">replace BADFILE</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> Operation <span class="kw">IN</span> (AddedToSecureLink, SharingSet, AnonymousLinkCreated) <span class="fd">ObjectId</span>=<span class="st">"*BADFILE*"</span>
+<span class="op">|</span> <span class="fn">table</span> _time UserId TargetUserOrGroupName ObjectId</div>
+</div>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">③ Who opened it — call them now</span>
+    <span class="spl-meta">replace BADFILE</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> Operation <span class="kw">IN</span> (*LinkUsed, FileAccessed, FileDownloaded) <span class="fd">ObjectId</span>=<span class="st">"*BADFILE*"</span>
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">min</span>(_time) <span class="kw">as</span> first_open <span class="fn">values</span>(Operation) <span class="kw">as</span> ops <span class="kw">by</span> UserId
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">first_open</span>=<span class="fn">strftime</span>(first_open,<span class="st">"%F %T"</span>)</div>
+</div>
+<div class="alert alert-warn">
+  <span class="alert-icon">⚠</span>
+  <div>Advanced attackers may backdoor an existing file (<code>FileModified</code>) or trick other users into creating and sharing files — always review the full timeline of the compromised account.</div>
+</div>
+
+  </div>
+  <div id="panel-h" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="alert alert-info">
+  <span class="alert-icon">🧪</span>
+  <div>Dataset: <code>index=m365</code>, <strong>All time</strong>. Story: the CEO, James Whitfield, received a OneNote about a <em>pricing update</em> shared by Anna Lindqvist (Customer Relations). He never approved such an update.</div>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H1</span> Which account downloaded abnormally, how many files, with which tool and from which IP?</div>
+  <div class="hunt-hint">💡 Think first: group <code>FileDownloaded</code> by user and tool.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=SharePoint Operation <span class="kw">IN</span> (FileDownloaded, FileAccessed)
+<span class="op">|</span> <span class="fn">stats</span> count <span class="fn">values</span>(ApplicationDisplayName) <span class="kw">as</span> apps <span class="fn">values</span>(UserAgent) <span class="kw">as</span> agents <span class="fn">values</span>(ClientIP) <span class="kw">as</span> ips <span class="kw">by</span> UserId Operation
+<span class="op">|</span> <span class="fn">sort</span> - count</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>anna.lindqvist@corvex.example</code> — 33 downloads via <strong>rclone</strong> (<code>rclone/v1.68.1</code>) from <code>203.0.113.200</code> in about 2 minutes on 2026-11-16, on top of her normal browser activity.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H2</span> Where did the malicious sign-in come from, and which PowerPoint files were taken?</div>
+  <div class="hunt-hint">💡 Think first: sign-in for Anna from that IP; <code>SourceFileName="*.pptx"</code> with the rclone tool.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 (<span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">userPrincipalName</span>=<span class="st">"anna.lindqvist@corvex.example"</span> <span class="fd">ipAddress</span>=<span class="st">"203.0.113.200"</span>) <span class="kw">OR</span> (<span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">UserId</span>=<span class="st">"anna.lindqvist@corvex.example"</span> <span class="fd">ApplicationDisplayName</span>=rclone <span class="fd">SourceFileName</span>=<span class="st">"*.pptx"</span>)
+<span class="op">|</span> <span class="fn">table</span> _time <span class="kw">sourcetype</span> appDisplayName location.city deviceDetail.isManaged SourceFileName</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer">Sign-in from <strong>Amsterdam</strong> (NL) on an unmanaged device. PowerPoints exfiltrated: <code>Key_Accounts_2027.pptx</code> and <code>Partner_Rates_EU.pptx</code> (plus 30 contracts and a pricing model).</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H3</span> What is the malicious file and when was it uploaded?</div>
+  <div class="hunt-hint">💡 Think first: OneNote extension <code>.one</code>; <code>FileUploaded</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Workload</span>=SharePoint Operation <span class="kw">IN</span> (FileUploaded, FileCreated) <span class="fd">SourceFileName</span>=<span class="st">"*.one"</span>
+<span class="op">|</span> <span class="fn">table</span> _time UserId ClientIP SourceFileName ObjectId</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>Pricing_Update_2027.one</code> uploaded to the CustomerRelations site at <strong>2026-11-16 19:38:21</strong> from the attacker IP.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H4</span> With which three external addresses was it shared? (alphabetical)</div>
+  <div class="hunt-hint">💡 Think first: <code>AddedToSecureLink</code>, <code>TargetUserOrGroupName</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Operation</span>=AddedToSecureLink <span class="fd">ObjectId</span>=<span class="st">"*Pricing_Update_2027*"</span>
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">values</span>(TargetUserOrGroupName) <span class="kw">as</span> external_recipients</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>k.osei@meridian-supply.example</code>, <code>p.mendes@harborline-freight.example</code>, <code>r.dubois@atlas-cargo.example</code>. (The CEO got it through an internal <code>SharingSet</code>.)</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H5</span> Which partner opened the link, and which CorrelationId proves the link use led to the file access?</div>
+  <div class="hunt-hint">💡 Think first: <code>SecureLinkUsed</code> + <code>FileAccessed</code> sharing one CorrelationId.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">ObjectId</span>=<span class="st">"*Pricing_Update_2027*"</span> Operation <span class="kw">IN</span> (SecureLinkUsed, FileAccessed)
+<span class="op">|</span> <span class="fn">table</span> _time UserId Operation CorrelationId ClientIP
+<span class="op">|</span> <span class="fn">sort</span> _time</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>k.osei@meridian-supply.example</code> on 2026-11-17 08:12:31 — CorrelationId <code>c33cb0be-0c6e-0ad4-f88a-9bcdd04280af</code>. Call Meridian Supply immediately.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H6</span> When did the CEO open the OneNote?</div>
+  <div class="hunt-hint">💡 Think first: <code>FileAccessed</code> by James on the file.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:management:activity"</span> <span class="fd">Operation</span>=FileAccessed <span class="fd">UserId</span>=<span class="st">"james.whitfield@corvex.example"</span> <span class="fd">ObjectId</span>=<span class="st">"*Pricing_Update_2027*"</span>
+<span class="op">|</span> <span class="fn">table</span> _time UserId ApplicationDisplayName</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><strong>2026-11-17 09:03:18</strong> in OneNote Online — check his endpoint for clicks on the embedded link.</div></details>
+</div>
+
+  </div>
+  <div id="panel-a" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="runbook-phase">
+  <div class="phase-header ph-1">🔍 Phase 1 — Contain the file <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Find the malicious file from the notification e-mail; quarantine / delete it and remove all sharing links</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Identify patient zero (uploader) and disable the account, revoke sessions</div></div></div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-2">📊 Phase 2 — Blast radius <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">List everyone it was shared with (Query 6②) and notify them — including external partners</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">List everyone who opened it (Query 6③) and call them; check their endpoints</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Quantify exfiltration: files, sites and volume downloaded by the compromised account</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Review the account's full timeline for FileModified (backdoored documents)</div></div></div>
+</div>
+<div class="dt-box">
+  <div class="dt-title">🌳 TP / FP Decision Tree</div>
+  <div class="dt-q">Download volume or tool unusual for this user?</div><div class="dt-n">✗ No → Normal work — close</div><div class="dt-y">✓ Yes → Continue</div><div class="dt-q">Matches a known migration / backup job (change ticket, service account)?</div><div class="dt-y">✓ Yes → Benign — add the tool to an allowlist for that account</div><div class="dt-n">✗ No → Continue</div><div class="dt-q">Sign-in from a new location or unmanaged device around the same time?</div><div class="dt-y">✓ Yes → TRUE POSITIVE — data theft, contain and assess</div><div class="dt-n">✗ No → Possible insider — involve HR / legal before contacting the user</div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-4">🚨 Phase 3 — Harden <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step"><div class="step-cb"></div><div class="step-text">Restrict external sharing per site sensitivity; disable Anyone links on sensitive sites</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Conditional Access: block downloads from unmanaged devices (app-enforced restrictions)</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Alert on non-browser tools per user (Query 3); apply sensitivity labels + DLP</div></div></div>
+</div>
+<div class="mitre-box">
+  <div class="mitre-title">⊞ MITRE ATT&amp;CK MAPPING</div>
+  <div class="mitre-grid"><div class="mitre-item"><div class="mitre-id">T1530</div><div class="mitre-name">Data from Cloud Storage</div></div><div class="mitre-item"><div class="mitre-id">T1213.002</div><div class="mitre-name">Data from Information Repositories: SharePoint</div></div><div class="mitre-item"><div class="mitre-id">T1567</div><div class="mitre-name">Exfiltration Over Web Service</div></div><div class="mitre-item"><div class="mitre-id">T1566.002</div><div class="mitre-name">Phishing: Spearphishing Link</div></div><div class="mitre-item"><div class="mitre-id">T1199</div><div class="mitre-name">Trusted Relationship</div></div><div class="mitre-item"><div class="mitre-id">T1080</div><div class="mitre-name">Taint Shared Content</div></div></div>
+</div>
+
+  </div>
+
+  <div class="sc-nav"><a class="sc-nav-btn prev" href="m365-13-exchange-bec.html"><span>←</span><div><div class="sc-nav-label">Previous</div><div class="sc-nav-title">13. Exchange Online BEC</div></div></a><a class="sc-nav-btn next" href="m365-15-intune-abuse.html"><div><div class="sc-nav-label">Next</div><div class="sc-nav-title">15. Intune Admin Abuse</div></div><span>→</span></a></div>
+
+</main>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

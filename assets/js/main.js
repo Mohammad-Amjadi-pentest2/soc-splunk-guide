@@ -61,7 +61,7 @@ function initLayerTabs() {
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.dataset.layer;
-      tabs.forEach(t => t.classList.remove('active-u', 'active-d', 'active-a'));
+      tabs.forEach(t => t.classList.remove('active-u', 'active-d', 'active-h', 'active-a'));
       panels.forEach(p => p.classList.remove('active'));
       tab.classList.add('active-' + target);
       const panel = document.getElementById('panel-' + target);

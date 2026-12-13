@@ -1,0 +1,3 @@
+ip,label
+192.0.2.10,HQ egress
+192.0.2.77,Approved home office - IT admin

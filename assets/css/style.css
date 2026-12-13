@@ -1049,3 +1049,24 @@ body.light body::before { display: none; }
 .fade-in-2 { animation-delay: .1s; }
 .fade-in-3 { animation-delay: .15s; }
 .fade-in-4 { animation-delay: .2s; }
+
+
+/* ===================================================================
+   M365 module (Scenarios 11-15): hunt lab tab, tier badges, reveals
+   =================================================================== */
+.layer-tab.active-h { background: rgba(162,155,254,.12); color: #a29bfe; border: 1px solid rgba(162,155,254,.3); }
+.tier-badge { font-family: var(--font-mono); font-size: .62rem; font-weight: 700; padding: .1rem .4rem; border-radius: var(--radius-sm); margin-right: .5rem; letter-spacing: .04em; }
+.tier-prod { color: var(--red); background: rgba(255,71,87,.1); border: 1px solid rgba(255,71,87,.3); }
+.tier-lab { color: var(--purple); background: rgba(162,155,254,.1); border: 1px solid rgba(162,155,254,.3); }
+.hunt-task { background: var(--bg-surface); border: 1px solid var(--border-dim); border-left: 3px solid var(--purple); border-radius: 0; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.hunt-q { color: var(--text-primary); font-size: .95rem; line-height: 1.6; margin-bottom: .5rem; }
+.hunt-num { font-family: var(--font-mono); font-size: .72rem; font-weight: 700; color: var(--purple); background: rgba(162,155,254,.12); padding: .1rem .45rem; border-radius: var(--radius-sm); margin-right: .35rem; }
+.hunt-hint { color: var(--text-secondary); font-size: .85rem; margin-bottom: .6rem; }
+.hunt-reveal { margin-top: .5rem; }
+.hunt-reveal > summary { cursor: pointer; font-family: var(--font-mono); font-size: .75rem; color: var(--accent); padding: .3rem 0; user-select: none; }
+.hunt-reveal > summary:hover { text-decoration: underline; }
+.hunt-reveal .spl-block { margin-top: .5rem; }
+.hunt-answer { margin-top: .4rem; padding: .7rem .9rem; background: rgba(46,213,115,.07); border: 1px solid rgba(46,213,115,.25); border-radius: var(--radius-sm); color: var(--text-primary); font-size: .88rem; line-height: 1.7; }
+.content-card ul, .content-card ol { margin: .4rem 0 .4rem 1.2rem; line-height: 1.8; color: var(--text-secondary); }
+.content-card .explain-table { margin-top: .6rem; }
+@media print { .hunt-reveal { display: block; } .hunt-reveal > *:not(summary) { display: block !important; } }

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Microsoft Intune Abuse — Remote Wipe, Scripts &amp;amp; App Deployment — SOC Splunk Guide</title>
+<link rel="stylesheet" href="../assets/css/style.css"/>
+<style>
+@media print {
+  .sidebar,.site-header,.layer-tabs,.sc-nav,.progress-bar { display:none!important; }
+  .main-content { margin:0;padding:1rem; }
+  .layer-panel { display:block!important; }
+  .phase-steps { display:block!important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <button class="btn-icon mobile-menu-btn" id="mobile-menu" aria-label="Menu">☰</button>
+  <div class="header-logo">
+    <div class="logo-icon">🛡</div>
+    SOC <span>Splunk</span> Guide
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-actions">
+    <a class="btn-icon" href="../index.html" data-tip="Dashboard" aria-label="Dashboard">⊞</a>
+    <button class="btn-icon" id="theme-toggle" data-tip="Toggle theme" aria-label="Toggle theme">◑</button>
+    <button class="btn-icon" id="print-btn" data-tip="Print scenario" aria-label="Print">⎙</button>
+    <a class="btn-icon" href="https://github.com/Mohammad-Amjadi-pentest2/soc-splunk-guide" target="_blank" aria-label="GitHub">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<!-- Progress bar -->
+<div class="progress-bar"><div class="progress-fill"></div></div>
+
+
+<nav class="sidebar" aria-label="Site navigation">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a class="nav-link" href="../index.html">⊞ Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🔴 Critical</div>
+    <a class="nav-link" href="01-brute-force.html"><span class="nav-num">01</span> Brute Force &amp; Spray <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="02-dns-analysis.html"><span class="nav-num">02</span> DNS Tunneling / DGA <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="03-lateral-movement.html"><span class="nav-num">03</span> Lateral Movement <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="04-data-exfiltration.html"><span class="nav-num">04</span> Data Exfiltration <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="05-alert-triage.html"><span class="nav-num">05</span> Alert Triage <span class="nav-sev sev-c">CRIT</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟠 High</div>
+    <a class="nav-link" href="06-ueba.html"><span class="nav-num">06</span> UEBA / Insider <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="07-powershell-lolbins.html"><span class="nav-num">07</span> PowerShell / LOLBins <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="08-ioc-hunting.html"><span class="nav-num">08</span> IOC Hunting <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="09-persistence.html"><span class="nav-num">09</span> Persistence <span class="nav-sev sev-h">HIGH</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟡 Standard</div>
+    <a class="nav-link" href="10-incident-reporting.html"><span class="nav-num">10</span> Incident Reporting <span class="nav-sev sev-m">MED</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">☁ Microsoft 365 Cloud</div>
+    <a class="nav-link" href="m365-11-cloud-account-takeover.html"><span class="nav-num">11</span> Cloud Account Takeover <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-12-entra-id-attacks.html"><span class="nav-num">12</span> Entra ID Attacks <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-13-exchange-bec.html"><span class="nav-num">13</span> Exchange Online BEC <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-14-sharepoint-exfil.html"><span class="nav-num">14</span> SharePoint Exfil &amp; Sharing <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="m365-15-intune-abuse.html"><span class="nav-num">15</span> Intune Admin Abuse <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-cheatsheet.html"><span class="nav-num">☁</span> M365 Cheat Sheet &amp; Lab <span class="nav-sev sev-m">REF</span></a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main-content">
+
+  <div class="scenario-header fade-in">
+    <div class="sc-eyebrow">
+      <span class="sc-num-badge">SCENARIO 15 / 15</span>
+      <span class="sc-sev-badge sev-c">CRITICAL</span>
+      <span class="sc-num-badge">☁ MICROSOFT 365 MODULE</span>
+    </div>
+    <div class="sc-title">Microsoft Intune Abuse — Remote Wipe, Scripts &amp; App Deployment</div>
+    <div class="sc-subtitle">MDM as C2 and mass-destruction tool · Intune audit via Graph · device context in sign-ins · endpoint evidence</div>
+    <div class="sc-tags"><span class="sc-tag ">o365:graph:intune</span><span class="sc-tag ">deviceDetail</span><span class="sc-tag t-red">T1072</span><span class="sc-tag t-red">T1485</span><span class="sc-tag t-orange">T1059.001</span><span class="sc-tag t-orange">T1078.004</span></div>
+  </div>
+
+  <div class="layer-tabs fade-in fade-in-1" role="tablist">
+    <button class="layer-tab" data-layer="u" role="tab" aria-controls="panel-u">
+      <span class="tab-icon">🧠</span> <span>UNDERSTAND</span>
+    </button>
+    <button class="layer-tab" data-layer="d" role="tab" aria-controls="panel-d">
+      <span class="tab-icon">🔍</span> <span>DETECT</span>
+    </button>
+    <button class="layer-tab" data-layer="h" role="tab" aria-controls="panel-h">
+      <span class="tab-icon">🎯</span> <span>HUNT LAB</span>
+    </button>
+    <button class="layer-tab" data-layer="a" role="tab" aria-controls="panel-a">
+      <span class="tab-icon">📋</span> <span>ACT</span>
+    </button>
+  </div>
+
+  <div id="panel-u" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="content-card">
+  <h3>📱 What Intune is</h3>
+  <p>Intune is Microsoft's cloud MDM for Windows, macOS, Linux and mobile: password policy, disk encryption, OS settings, app allow-lists. Competitors: Jamf, JumpCloud, Atera, ManageEngine. On Windows a user signing in with a work account registers the device in Entra ID and enrols in MDM automatically. Although marketed as agentless, an <strong>Intune Management Extension</strong> runs in the background, connected to the console like an EDR agent.</p><p>Capabilities: asset inventory, remote policy, app install, <strong>device wipe</strong>, compliance rules, Entra ID integration. For the SOC: device facts, fast patch / removal of software in supply-chain incidents, mass deployment of SIEM/EDR agents, isolate or reimage a stolen device.</p>
+</div>
+<div class="alert alert-danger">
+  <span class="alert-icon">💣</span>
+  <div><strong>In an attacker's hands an Intune admin account is a complete C2 and a mass-destruction tool.</strong> Real-world wiper incidents have reset tens of thousands of devices from the console in one action.</div>
+</div>
+<div class="content-card">
+  <h3>🛡 Intune for the security team</h3>
+  <ul><li>Licensed with Microsoft 365 E3 / E5. <em>Devices → Configuration</em> can e.g. block RDP on workstations or enable logon/logoff auditing.</li><li><strong>Compliance + Conditional Access:</strong> a compliance policy (no BitLocker, no Defender, weak password = non-compliant) plus a CA policy that blocks M365 from unknown or non-compliant devices.</li><li><strong>Device context in the SIEM:</strong> <code>deviceDetail</code> in sign-ins — empty = unmanaged; <code>trustType</code> = Entra joined; <code>isManaged</code> / <code>isCompliant</code> = Intune-managed. Most M365 attacks come from unmanaged devices; an attack from a managed device usually means insider or stolen/infected device.</li></ul>
+</div>
+<div class="content-card">
+  <h3>🧨 Risk 1 — Remote wipe</h3>
+  <p>With admin rights, <em>Devices → Bulk device action → Wipe</em> factory-resets every device except Linux. A SIEM rule on "mass wipe" is almost useless: the command cannot be cancelled, and it completes before triage. <strong>Hunt earlier — at the admin sign-in.</strong></p><ol><li><strong>Intune sign-in:</strong> <code>appDisplayName="Microsoft Intune portal extension"</code>. Alert on Intune admins from unmanaged devices, odd IPs, off-hours. Advanced attackers use Graph API — monitor consents with <code>DeviceManagementManagedDevices.*</code> / <code>DeviceManagementConfiguration.*</code>.</li><li><strong>Wipe command:</strong> in Tenant admin → Audit logs. Intune audit does not reach the SIEM natively — collect via Graph API or Event Hub (here: <code>o365:graph:intune</code>). <code>activityType="wipe ManagedDevice"</code> holds only the Device ID: correlate it with Entra ID <code>Add device</code> to get hostname, hardware ID and OS.</li></ol>
+</div>
+<div class="content-card">
+  <h3>📜 Risk 2 — Platform scripts &amp; app deployment</h3>
+  <p>Admins can run PowerShell as the user or as <strong>SYSTEM</strong> on all devices; there is no guard rail and no notification — only log monitoring helps. Lifecycle: create → assign to devices → run (no cloud log) → delete. Assignment target <code>adadadad-808e-44e2-905a-0b7873a8a531</code> = <strong>All devices</strong>. Reported delay from creation to execution ≈ 30 min.</p><p>Malware can also be packaged as <code>.intunewin</code> (or <code>.dmg</code>/<code>.pkg</code>) and installed with the highest privileges, even unsigned: ransomware, miners, exfil tools.</p>
+</div>
+<div class="content-card">
+  <h3>🖥 Host-side evidence (Windows)</h3>
+  <p>With Security 4688 or better Sysmon EID 1, look for this process chain:</p><div class="log-block">
+  <div class="log-header">Intune script execution chain</div>
+  <div class="log-body">C:\Program Files (x86)\Microsoft Intune Management Extension\<span class="lh">Microsoft.Management.Services.IntuneWindowsAgent.exe</span>
+└── C:\Program Files (x86)\Microsoft Intune Management Extension\<span class="lh">AgentExecutor.exe</span>
+    └── <span class="la">powershell.exe -NoProfile -executionPolicy bypass -file</span> "...\Policies\Scripts\&lt;uuid&gt;.ps1"</div>
+</div>
+<p>The script is deleted after running, but <code>C:\ProgramData\Microsoft\IntuneManagementExtension\Logs\AgentExecutor.log</code> keeps execution time, duration and output / errors in plain text.</p>
+</div>
+
+  </div>
+  <div id="panel-d" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:0 0 .75rem;color:var(--text-primary)">Query 1 — Intune admin sign-in from unmanaged device / non-corporate IP / off-hours (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Risky Intune console access</span>
+    <span class="spl-meta">earliest=-1h · schedule */15</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">appDisplayName</span>=<span class="st">"*Intune*"</span> <span class="st">"status.errorCode"</span>=<span class="nm">0</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">managed</span>=<span class="kw">if</span>(<span class="fd">'deviceDetail.isManaged'</span>=<span class="st">"true"</span>, <span class="st">"yes"</span>, <span class="st">"NO"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">hour</span>=<span class="fn">tonumber</span>(<span class="fn">strftime</span>(_time, <span class="st">"%H"</span>))
+<span class="op">|</span> <span class="fn">lookup</span> corp_egress_ips.csv ip <span class="kw">as</span> ipAddress <span class="kw">OUTPUT</span> label <span class="kw">as</span> corp_network
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">reasons</span>=<span class="fn">mvappend</span>(<span class="kw">if</span>(<span class="fd">managed</span>=<span class="st">"NO"</span>, <span class="st">"unmanaged device"</span>, <span class="kw">null</span>()),
+                        <span class="kw">if</span>(<span class="fn">isnull</span>(corp_network), <span class="st">"non-corporate IP"</span>, <span class="kw">null</span>()),
+                        <span class="kw">if</span>(<span class="fd">hour</span>&lt;<span class="nm">6</span> <span class="kw">OR</span> <span class="fd">hour</span>&gt;=<span class="nm">20</span>, <span class="st">"off-hours"</span>, <span class="kw">null</span>()),
+                        <span class="kw">if</span>(riskLevelDuringSignIn <span class="kw">IN</span> (<span class="st">"medium"</span>,<span class="st">"high"</span>), <span class="st">"risky sign-in"</span>, <span class="kw">null</span>()))
+<span class="op">|</span> <span class="fn">where</span> <span class="fn">mvcount</span>(reasons)&gt;<span class="nm">0</span>
+<span class="op">|</span> <span class="fn">table</span> _time userPrincipalName appDisplayName ipAddress location.city deviceDetail.displayName reasons</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>deviceDetail.isManaged</td><td>Empty / false = device not enrolled — admins should only use managed, compliant workstations (PAWs)</td></tr><tr><td>corp_egress_ips.csv</td><td>Your egress / VPN ranges</td></tr><tr><td>strftime(_time,&quot;%H&quot;)</td><td>Hour in the search-head timezone — set your profile TZ or adjust the window</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 2 — Wipe commands with hostname (alert on ANY)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Device wipe → hostname correlation</span>
+    <span class="spl-meta">earliest=-1h · schedule */5</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=<span class="st">"wipe ManagedDevice"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">deviceid</span>=<span class="fn">mvindex</span>(<span class="fd">'resources{}.modifiedProperties{}.newValue'</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">join</span> <span class="kw">type</span>=left deviceid
+    [ search <span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span> <span class="fd">activityDisplayName</span>=<span class="st">"Add device"</span> <span class="kw">earliest</span>=<span class="nm">0</span>
+      <span class="op">|</span> <span class="fn">eval</span> <span class="fd">deviceid</span>=<span class="fn">mvindex</span>(<span class="fd">'targetResources{}.id'</span>, <span class="nm">0</span>), <span class="fd">hostname</span>=<span class="fn">mvindex</span>(<span class="fd">'targetResources{}.displayName'</span>, <span class="nm">0</span>)
+      <span class="op">|</span> <span class="fn">fields</span> deviceid hostname ]
+<span class="op">|</span> <span class="fn">table</span> _time activityType actor.userPrincipalName deviceid hostname</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>mvindex(…, 0)</td><td>The first modified property of a wipe holds the Entra Device ID</td></tr><tr><td>join … Add device</td><td>Entra ID audit has the device name for each ID — the wipe event does not</td></tr><tr><td>earliest=0</td><td>Device registration can be months old</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 3 — Bulk destructive device actions</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Mass wipe / retire / delete</span>
+    <span class="spl-meta">earliest=-30m · schedule */5</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> activityType <span class="kw">IN</span> (<span class="st">"wipe ManagedDevice"</span>, <span class="st">"retire ManagedDevice"</span>, <span class="st">"delete ManagedDevice"</span>, <span class="st">"cleanWindowsDevice ManagedDevice"</span>)
+<span class="op">|</span> <span class="fn">bin</span> _time <span class="kw">span</span>=10m
+<span class="op">|</span> <span class="fn">stats</span> count <span class="kw">as</span> devices <span class="fn">values</span>(activityType) <span class="kw">as</span> actions <span class="kw">by</span> _time actor.userPrincipalName
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">devices</span>&gt;=<span class="nm">3</span></div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 4 — Platform script lifecycle</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">create / assign / delete DeviceManagementScript</span>
+    <span class="spl-meta">triage</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=*DeviceManagementScript*
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">action</span>=<span class="fn">mvindex</span>(<span class="fn">split</span>(activityType, <span class="st">" "</span>), <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">script</span>=<span class="fd">'resources{}.resourceId'</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">name</span>=<span class="fn">mvindex</span>(<span class="fd">'resources{}.displayName'</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">target</span>=<span class="fn">mvindex</span>(<span class="fd">'resources{}.modifiedProperties{}.newValue'</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">target</span>=<span class="kw">if</span>(<span class="fd">action</span>=<span class="st">"assignDeviceManagementScript"</span>, target, <span class="st">"N/A"</span>)
+<span class="op">|</span> <span class="fn">table</span> _time actor.userPrincipalName action script name target
+<span class="op">|</span> <span class="fn">sort</span> _time</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 5 — Script assigned to All devices (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Tenant-wide script assignment</span>
+    <span class="spl-meta">earliest=-1h · schedule */10</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=<span class="st">"assignDeviceManagementScript*"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">target</span>=<span class="fn">mvindex</span>(<span class="fd">'resources{}.modifiedProperties{}.newValue'</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">all_devices</span>=<span class="kw">if</span>(<span class="fd">target</span>=<span class="st">"adadadad-808e-44e2-905a-0b7873a8a531"</span>, <span class="st">"YES - ALL DEVICES"</span>, <span class="st">"group"</span>)
+<span class="op">|</span> <span class="fn">table</span> _time actor.userPrincipalName resources{}.displayName resources{}.resourceId target all_devices</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 6 — Script created then deleted quickly (anti-forensics)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Short-lived scripts</span>
+    <span class="spl-meta">earliest=-24h</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> activityType <span class="kw">IN</span> (<span class="st">"createDeviceManagementScript*"</span>, <span class="st">"deleteDeviceManagementScript*"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">script</span>=<span class="fd">'resources{}.resourceId'</span>, <span class="fd">action</span>=<span class="fn">mvindex</span>(<span class="fn">split</span>(activityType, <span class="st">" "</span>), <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">min</span>(<span class="fn">eval</span>(<span class="kw">if</span>(<span class="fd">action</span>=<span class="st">"createDeviceManagementScript"</span>, _time, <span class="kw">null</span>()))) <span class="kw">as</span> created
+        <span class="kw">max</span>(<span class="fn">eval</span>(<span class="kw">if</span>(<span class="fd">action</span>=<span class="st">"deleteDeviceManagementScript"</span>, _time, <span class="kw">null</span>()))) <span class="kw">as</span> deleted
+        <span class="fn">values</span>(actor.userPrincipalName) <span class="kw">as</span> actor <span class="kw">by</span> script
+<span class="op">|</span> <span class="fn">where</span> <span class="fn">isnotnull</span>(deleted)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">minutes_alive</span>=<span class="fn">round</span>((deleted-created)/<span class="nm">60</span>, <span class="nm">1</span>)</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 7 — App deployment</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">New / assigned MobileApp</span>
+    <span class="spl-meta">triage</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=*MobileApp*
+<span class="op">|</span> <span class="fn">table</span> _time activityType actor.userPrincipalName resources{}.displayName resources{}.modifiedProperties{}.newValue</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 8 — Endpoint: Intune-launched PowerShell (Sysmon)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">AgentExecutor → powershell</span>
+    <span class="spl-meta">your endpoint index</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=&lt;<span class="fd">ENDPOINT_INDEX</span>&gt; <span class="kw">sourcetype</span>=<span class="st">"XmlWinEventLog:Microsoft-Windows-Sysmon/Operational"</span> <span class="fd">EventCode</span>=<span class="nm">1</span>
+  <span class="fd">ParentImage</span>=<span class="st">"*\\AgentExecutor.exe"</span> <span class="fd">Image</span>=<span class="st">"*\\powershell.exe"</span>
+<span class="op">|</span> <span class="fn">table</span> _time host User ParentImage CommandLine
+<span class="op">|</span> <span class="fn">sort</span> - _time</div>
+</div>
+<div class="alert alert-info">
+  <span class="alert-icon">ℹ</span>
+  <div>The Intune sourcetype in this module (<code>o365:graph:intune</code>) is a custom collection via Graph API <code>/deviceManagement/auditEvents</code>. Field names match the Graph schema.</div>
+</div>
+
+  </div>
+  <div id="panel-h" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="alert alert-info">
+  <span class="alert-icon">🧪</span>
+  <div>Dataset: <code>index=m365</code>, <strong>All time</strong>. Peter Varga is the only Intune administrator; he normally works from HQ on his managed laptop.</div>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H1</span> Which Intune console sign-in stands out, and why?</div>
+  <div class="hunt-hint">💡 Think first: <code>appDisplayName=*Intune*</code>; compare IP, city, device and time.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">appDisplayName</span>=*Intune*
+<span class="op">|</span> <span class="fn">rename</span> deviceDetail.* <span class="kw">as</span> dvc.*
+<span class="op">|</span> <span class="fn">table</span> _time appDisplayName userPrincipalName ipAddress location.city dvc.isManaged dvc.isCompliant dvc.displayName</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>peter.varga@corvex.example</code> on <strong>2026-11-19 23:14</strong> from <code>203.0.113.150</code> (Kyiv, UA), unmanaged device, medium risk. His legitimate session on 11-05 came from HQ on a managed laptop.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H2</span> Which scripts were assigned to All devices, and when?</div>
+  <div class="hunt-hint">💡 Think first: script lifecycle query; target GUID <code>adadadad-…</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=*DeviceManagementScript*
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">action</span>=<span class="fn">mvindex</span>(<span class="fn">split</span>(activityType, <span class="st">" "</span>), <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">script</span>=<span class="fd">'resources{}.resourceId'</span>, <span class="fd">name</span>=<span class="fn">mvindex</span>(<span class="fd">'resources{}.displayName'</span>,<span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">target</span>=<span class="fn">mvindex</span>(<span class="fd">'resources{}.modifiedProperties{}.newValue'</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">target</span>=<span class="kw">if</span>(<span class="fd">action</span>=<span class="st">"assignDeviceManagementScript"</span>, target, <span class="st">"N/A"</span>)
+<span class="op">|</span> <span class="fn">table</span> _time actor.userPrincipalName action script name target</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><strong>Win-Telemetry-Fix</strong> at 23:20:00 and <strong>Cleanup-Temp</strong> at 23:24:00, both to <code>adadadad-808e-44e2-905a-0b7873a8a531</code> (All devices), running as SYSTEM.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H3</span> Which script was deleted to cover tracks (resourceId), and how long did it live?</div>
+  <div class="hunt-hint">💡 Think first: <code>deleteDeviceManagementScript</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=<span class="st">"deleteDeviceManagementScript*"</span>
+<span class="op">|</span> <span class="fn">table</span> _time actor.userPrincipalName resources{}.displayName resources{}.resourceId</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>3dab88fe-5441-e0fe-a837-c558104d2a0f</code> (Win-Telemetry-Fix), deleted at 23:58:00 — about <strong>39 minutes</strong> after creation, enough time to run on devices. On a host, check <code>AgentExecutor.log</code>.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H4</span> How many devices were wiped, and what are their hostnames?</div>
+  <div class="hunt-hint">💡 Think first: wipe events → Device ID → <code>Add device</code> in Entra audit.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=<span class="st">"wipe ManagedDevice"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">deviceid</span>=<span class="fn">mvindex</span>(<span class="fd">'resources{}.modifiedProperties{}.newValue'</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">join</span> <span class="kw">type</span>=left deviceid [ search <span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span> <span class="fd">activityDisplayName</span>=<span class="st">"Add device"</span>
+    <span class="op">|</span> <span class="fn">eval</span> <span class="fd">deviceid</span>=<span class="fn">mvindex</span>(<span class="fd">'targetResources{}.id'</span>,<span class="nm">0</span>), <span class="fd">hostname</span>=<span class="fn">mvindex</span>(<span class="fd">'targetResources{}.displayName'</span>,<span class="nm">0</span>) <span class="op">|</span> <span class="fn">fields</span> deviceid hostname ]
+<span class="op">|</span> <span class="fn">table</span> _time actor.userPrincipalName deviceid hostname</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><strong>4</strong> devices: <code>CVX-LPT-0417</code>, <code>CVX-LPT-0422</code>, <code>CVX-LPT-0431</code>, <code>CVX-LPT-0450</code> (wiped 00:06:03–00:06:23 on 2026-11-20).</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H5</span> How much time passed between the suspicious sign-in and the first wipe — i.e. your window to stop it?</div>
+  <div class="hunt-hint">💡 Think first: subtract the two timestamps.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 (<span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">appDisplayName</span>=*Intune* <span class="fd">ipAddress</span>=<span class="st">"203.0.113.150"</span>) <span class="kw">OR</span> (<span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span> <span class="fd">activityType</span>=<span class="st">"wipe ManagedDevice"</span>)
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">min</span>(<span class="fn">eval</span>(<span class="kw">if</span>(<span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span>,_time,<span class="kw">null</span>()))) <span class="kw">as</span> signin <span class="fn">min</span>(<span class="fn">eval</span>(<span class="kw">if</span>(<span class="kw">sourcetype</span>=<span class="st">"o365:graph:intune"</span>,_time,<span class="kw">null</span>()))) <span class="kw">as</span> first_wipe
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">minutes</span>=<span class="fn">round</span>((first_wipe-signin)/<span class="nm">60</span>,<span class="nm">1</span>)</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><strong>≈52 minutes</strong> (23:14:00 → 00:06:03). Query 1 firing on the sign-in would have given the SOC almost an hour; a wipe alert gives zero.</div></details>
+</div>
+
+  </div>
+  <div id="panel-a" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="runbook-phase">
+  <div class="phase-header ph-1">🔍 Phase 1 — Stop the admin <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Disable the Intune admin account, revoke sessions — every minute counts</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Check for other admin sessions / Graph API apps with DeviceManagement* permissions</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Pause or delete pending script and app assignments</div></div></div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-2">📊 Phase 2 — Scope <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">List all scripts and apps created, assigned or deleted by the actor (Queries 4–7)</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Map wiped Device IDs to hostnames / owners (Query 2); start recovery</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">On endpoints, hunt for AgentExecutor → powershell and collect <code>AgentExecutor.log</code></div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Trace how the admin was compromised (AiTM, infostealer?) — back to Scenarios 11/12</div></div></div>
+</div>
+<div class="dt-box">
+  <div class="dt-title">🌳 TP / FP Decision Tree</div>
+  <div class="dt-q">Intune admin sign-in from unmanaged device / unknown IP / off-hours?</div><div class="dt-n">✗ No → Normal admin work — no action</div><div class="dt-y">✓ Yes → Continue</div><div class="dt-q">Admin confirms via a separate channel and a change ticket exists?</div><div class="dt-y">✓ Yes → Benign — but move admin to a PAW</div><div class="dt-n">✗ No → TRUE POSITIVE — disable account before any device action runs</div><div class="dt-q">Scripts assigned to All devices or any wipe already issued?</div><div class="dt-y">✓ Yes → Major incident — invoke IR plan, isolate, restore</div><div class="dt-n">✗ No → Contained early — review all changes</div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-4">🚨 Phase 3 — Harden Intune <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text"><strong>Multi Admin Approval</strong> for wipe, scripts and app deployment; only one or two Global Admins can change approval policies</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Custom RBAC roles instead of Intune Administrator for all (Security: wipe only; Helpdesk Admin: app install; IT: platform scripts; Helpdesk Operator: no wipe)</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Scope tags to confine each team to its own devices (e.g. EU vs US)</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Admins: CA requiring compliant device + known location, Identity Protection auto-block, passkeys / FIDO2, PIM, fewer than 5 Global Admins</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Alert on impossible travel and anomalies in sign-in and audit logs for privileged accounts</div></div></div>
+</div>
+<div class="mitre-box">
+  <div class="mitre-title">⊞ MITRE ATT&amp;CK MAPPING</div>
+  <div class="mitre-grid"><div class="mitre-item"><div class="mitre-id">T1072</div><div class="mitre-name">Software Deployment Tools</div></div><div class="mitre-item"><div class="mitre-id">T1485</div><div class="mitre-name">Data Destruction</div></div><div class="mitre-item"><div class="mitre-id">T1561</div><div class="mitre-name">Disk Wipe</div></div><div class="mitre-item"><div class="mitre-id">T1059.001</div><div class="mitre-name">PowerShell</div></div><div class="mitre-item"><div class="mitre-id">T1078.004</div><div class="mitre-name">Valid Accounts: Cloud Accounts</div></div><div class="mitre-item"><div class="mitre-id">T1070.004</div><div class="mitre-name">Indicator Removal: File Deletion</div></div></div>
+</div>
+
+  </div>
+
+  <div class="sc-nav"><a class="sc-nav-btn prev" href="m365-14-sharepoint-exfil.html"><span>←</span><div><div class="sc-nav-label">Previous</div><div class="sc-nav-title">14. SharePoint Exfil &amp; Sharing</div></div></a><a class="sc-nav-btn next" href="m365-cheatsheet.html"><div><div class="sc-nav-label">Next</div><div class="sc-nav-title">☁ M365 Cheat Sheet &amp; Lab</div></div><span>→</span></a></div>
+
+</main>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
