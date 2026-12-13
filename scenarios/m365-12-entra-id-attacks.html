@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Entra ID Identity Attacks — Spray, MFA Fatigue, Privilege Escalation &amp;amp; OAuth — SOC Splunk Guide</title>
+<link rel="stylesheet" href="../assets/css/style.css"/>
+<style>
+@media print {
+  .sidebar,.site-header,.layer-tabs,.sc-nav,.progress-bar { display:none!important; }
+  .main-content { margin:0;padding:1rem; }
+  .layer-panel { display:block!important; }
+  .phase-steps { display:block!important; }
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <button class="btn-icon mobile-menu-btn" id="mobile-menu" aria-label="Menu">☰</button>
+  <div class="header-logo">
+    <div class="logo-icon">🛡</div>
+    SOC <span>Splunk</span> Guide
+  </div>
+  <div class="header-spacer"></div>
+  <div class="header-actions">
+    <a class="btn-icon" href="../index.html" data-tip="Dashboard" aria-label="Dashboard">⊞</a>
+    <button class="btn-icon" id="theme-toggle" data-tip="Toggle theme" aria-label="Toggle theme">◑</button>
+    <button class="btn-icon" id="print-btn" data-tip="Print scenario" aria-label="Print">⎙</button>
+    <a class="btn-icon" href="https://github.com/Mohammad-Amjadi-pentest2/soc-splunk-guide" target="_blank" aria-label="GitHub">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+      </svg>
+    </a>
+  </div>
+</header>
+
+<!-- Progress bar -->
+<div class="progress-bar"><div class="progress-fill"></div></div>
+
+
+<nav class="sidebar" aria-label="Site navigation">
+  <div class="sidebar-section">
+    <div class="sidebar-label">Navigation</div>
+    <a class="nav-link" href="../index.html">⊞ Dashboard</a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🔴 Critical</div>
+    <a class="nav-link" href="01-brute-force.html"><span class="nav-num">01</span> Brute Force &amp; Spray <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="02-dns-analysis.html"><span class="nav-num">02</span> DNS Tunneling / DGA <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="03-lateral-movement.html"><span class="nav-num">03</span> Lateral Movement <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="04-data-exfiltration.html"><span class="nav-num">04</span> Data Exfiltration <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="05-alert-triage.html"><span class="nav-num">05</span> Alert Triage <span class="nav-sev sev-c">CRIT</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟠 High</div>
+    <a class="nav-link" href="06-ueba.html"><span class="nav-num">06</span> UEBA / Insider <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="07-powershell-lolbins.html"><span class="nav-num">07</span> PowerShell / LOLBins <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="08-ioc-hunting.html"><span class="nav-num">08</span> IOC Hunting <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="09-persistence.html"><span class="nav-num">09</span> Persistence <span class="nav-sev sev-h">HIGH</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">🟡 Standard</div>
+    <a class="nav-link" href="10-incident-reporting.html"><span class="nav-num">10</span> Incident Reporting <span class="nav-sev sev-m">MED</span></a>
+  </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">☁ Microsoft 365 Cloud</div>
+    <a class="nav-link" href="m365-11-cloud-account-takeover.html"><span class="nav-num">11</span> Cloud Account Takeover <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-12-entra-id-attacks.html"><span class="nav-num">12</span> Entra ID Attacks <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-13-exchange-bec.html"><span class="nav-num">13</span> Exchange Online BEC <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-14-sharepoint-exfil.html"><span class="nav-num">14</span> SharePoint Exfil &amp; Sharing <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="m365-15-intune-abuse.html"><span class="nav-num">15</span> Intune Admin Abuse <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="m365-cheatsheet.html"><span class="nav-num">☁</span> M365 Cheat Sheet &amp; Lab <span class="nav-sev sev-m">REF</span></a>
+  </div>
+</nav>
+
+<!-- Main -->
+<main class="main-content">
+
+  <div class="scenario-header fade-in">
+    <div class="sc-eyebrow">
+      <span class="sc-num-badge">SCENARIO 12 / 15</span>
+      <span class="sc-sev-badge sev-c">CRITICAL</span>
+      <span class="sc-num-badge">☁ MICROSOFT 365 MODULE</span>
+    </div>
+    <div class="sc-title">Entra ID Identity Attacks — Spray, MFA Fatigue, Privilege Escalation &amp; OAuth</div>
+    <div class="sc-subtitle">Password attacks · Conditional Access · Identity Protection · MFA bypass · backdoor admins · illicit consent</div>
+    <div class="sc-tags"><span class="sc-tag ">riskdetection</span><span class="sc-tag ">risky_user</span><span class="sc-tag t-red">T1110.003</span><span class="sc-tag t-red">T1621</span><span class="sc-tag t-orange">T1136.003</span><span class="sc-tag t-orange">T1528</span></div>
+  </div>
+
+  <div class="layer-tabs fade-in fade-in-1" role="tablist">
+    <button class="layer-tab" data-layer="u" role="tab" aria-controls="panel-u">
+      <span class="tab-icon">🧠</span> <span>UNDERSTAND</span>
+    </button>
+    <button class="layer-tab" data-layer="d" role="tab" aria-controls="panel-d">
+      <span class="tab-icon">🔍</span> <span>DETECT</span>
+    </button>
+    <button class="layer-tab" data-layer="h" role="tab" aria-controls="panel-h">
+      <span class="tab-icon">🎯</span> <span>HUNT LAB</span>
+    </button>
+    <button class="layer-tab" data-layer="a" role="tab" aria-controls="panel-a">
+      <span class="tab-icon">📋</span> <span>ACT</span>
+    </button>
+  </div>
+
+  <div id="panel-u" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="content-card">
+  <h3>🔑 Password attacks — two shapes</h3>
+  <table class="explain-table"><tr><th>Attack</th><th>Behaviour</th><th>Log footprint</th></tr><tr><td><strong>Password spraying</strong></td><td>Few common passwords × many accounts, fast, to stay under lockout</td><td>One IP → <strong>many</strong> UPNs in a short window (high <code>dc(userPrincipalName)</code>)</td></tr><tr><td><strong>Throttled brute force</strong></td><td>Many passwords × one account, slow (e.g. 1/hour) to evade lockout</td><td>One account ← one/few IPs, failures spread across <strong>many hours</strong> (dc = 1)</td></tr></table>
+<p>Always add <code>conditionalAccessStatus!=success</code> when listing failures — a successful sign-in can carry an intermediate error code.</p>
+</div>
+<div class="content-card">
+  <h3>🛂 Conditional Access (CA)</h3>
+  <p>Entra ID's if/then engine evaluates every sign-in: allow, require a control (MFA, compliant device) or block. Common policies: MFA for all, block legacy auth (IMAP/SMTP), block countries / anonymisers, require compliant device, block on risk. The weak point is <strong>scope and exclusions</strong> — e.g. service accounts excluded from MFA.</p><table class="explain-table"><tr><th>appliedConditionalAccessPolicies{}.result</th><th>Meaning</th></tr><tr><td>success</td><td>Conditions met, controls satisfied</td></tr><tr><td>failure</td><td>Policy blocked, or control not satisfied</td></tr><tr><td>notApplied</td><td>Conditions not met / user or app out of scope</td></tr><tr><td>reportOnly</td><td>Audit mode — evaluated, not enforced</td></tr></table>
+
+</div>
+<div class="content-card">
+  <h3>🧠 Identity Protection</h3>
+  <p>ML-based risk scoring (low / medium / high) that CA can act on.</p><ul><li><strong>Sign-in risk</strong> — real-time, per sign-in: anonymous IP / Tor, impossible travel, unfamiliar features (new device, location, ASN).</li><li><strong>User risk</strong> — cumulative per account: leaked credentials, unremediated risky sign-ins, suspicious M365 activity.</li></ul><table class="explain-table"><tr><th>Sourcetype</th><th>Use</th></tr><tr><td><code>azure:aad:signin</code></td><td><code>riskLevelDuringSignIn</code> (this sign-in) · <code>riskLevelAggregated</code> (user)</td></tr><tr><td><code>azure:aad:identity_protection:riskdetection</code></td><td><code>riskEventType</code> (anonymizedIPAddress, impossibleTravel, unfamiliarFeatures…), <code>riskLevel</code>, <code>activity</code></td></tr><tr><td><code>azure:aad:identity_protection:risky_user</code></td><td>Fires on user-risk state change: <code>riskLevel</code>, <code>riskState</code>, <code>riskDetail</code> — a strong hunting starting point</td></tr></table>
+<p>Never trust detections blindly — no <em>impossible travel</em> alert does not mean it did not happen.</p>
+</div>
+<div class="content-card">
+  <h3>📲 MFA bypass techniques</h3>
+  <table class="explain-table"><tr><th>Technique</th><th>Footprint</th><th>Mitigation</th></tr><tr><td><strong>MFA fatigue / push bombing</strong></td><td>Burst of <code>50074</code>/<code>50076</code>/<code>500121</code> on one user, then <code>errorCode=0</code></td><td>Number matching + location context in Authenticator</td></tr><tr><td><strong>SIM swapping</strong></td><td>Success via SMS from new device / location</td><td>Retire SMS as a method</td></tr><tr><td><strong>AiTM phishing</strong></td><td>Success with no new MFA prompt from a different IP/location while CA shows compliant — stolen session token replayed</td><td>Phishing-resistant MFA (FIDO2 / passkeys), token protection</td></tr><tr><td><strong>Impossible travel</strong></td><td>Two distant sign-ins in an impossible time window</td><td>FPs: corporate VPN, split tunnelling, cloud IPs</td></tr></table>
+
+</div>
+<div class="content-card">
+  <h3>👑 Privilege escalation &amp; persistence (audit log)</h3>
+  <p>After sign-in, evidence moves to <code>azure:aad:audit</code>. Ask: <strong>what changed</strong> (<code>activityDisplayName</code>), <strong>who</strong> (<code>initiatedBy</code>), <strong>details</strong> (<code>targetResources</code>).</p><ul><li><code>Add member to role</code> — Global / Exchange / User / Application Administrator outside change windows or on a recently risky account</li><li><code>Add user</code> — backdoor admin outside IT/HR process</li><li><code>User started security info registration</code> — attacker MFA method survives a password reset</li></ul>
+</div>
+<div class="content-card">
+  <h3>🧩 OAuth application abuse</h3>
+  <p>A consented app keeps access after password change, MFA reset and lockout — it must be revoked manually, making it one of the stealthiest persistence methods.</p><table class="explain-table"><tr><th></th><th>Delegated</th><th>Application</th></tr><tr><td>Acts as</td><td>Signed-in user</td><td>The app itself, no user</td></tr><tr><td>Scope</td><td>What the user can reach</td><td>Whole tenant</td></tr><tr><td>Consent by</td><td>User (low-risk scopes) or admin</td><td>Admin only</td></tr><tr><td>Example</td><td>Mail.Read</td><td>Mail.Read.All</td></tr></table>
+<p>High-risk scopes: <code>Mail.Read.All</code>, <code>Mail.ReadWrite.All</code>, <code>Files.ReadWrite.All</code>, <code>Directory.ReadWrite.All</code>, <code>RoleManagement.ReadWrite.Directory</code>, <code>offline_access</code> (refresh token = persistent access).</p>
+</div>
+
+  </div>
+  <div id="panel-d" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:0 0 .75rem;color:var(--text-primary)">Query 1 — Password spray (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Spray · one IP, many accounts</span>
+    <span class="spl-meta">earliest=-1h · schedule */15</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="st">"status.errorCode"</span>!=<span class="nm">0</span> <span class="fd">conditionalAccessStatus</span>!=success <span class="kw">earliest</span>=-1h
+<span class="op">|</span> <span class="fn">stats</span> count <span class="kw">as</span> failures <span class="fn">dc</span>(userPrincipalName) <span class="kw">as</span> targeted_accounts
+        <span class="fn">values</span>(status.errorCode) <span class="kw">as</span> codes <span class="fn">values</span>(location.countryOrRegion) <span class="kw">as</span> countries
+        <span class="kw">by</span> ipAddress
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">targeted_accounts</span>&gt;=<span class="nm">10</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">ratio</span>=<span class="fn">round</span>(failures/targeted_accounts,<span class="nm">2</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">verdict</span>=<span class="kw">if</span>(<span class="fd">ratio</span>&lt;=<span class="nm">3</span>, <span class="st">"HIGH - password spray"</span>, <span class="st">"REVIEW - mixed brute force"</span>)
+<span class="op">|</span> <span class="fn">sort</span> - targeted_accounts</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>dc(userPrincipalName)</td><td>Distinct accounts per IP — high = spray, 1 = brute force</td></tr><tr><td>ratio</td><td>Attempts per account; spraying stays near 1–3 to dodge lockout</td></tr><tr><td>earliest=-1h</td><td>Time-boxing matters: over 3 weeks HQ egress also shows 12 accounts with typos — see Hunt H2</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 2 — Throttled (low-and-slow) brute force</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Slow brute force · one account, many hours</span>
+    <span class="spl-meta">earliest=-24h · schedule hourly</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="st">"status.errorCode"</span>=<span class="nm">50126</span> <span class="kw">earliest</span>=-24h
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">hour</span>=<span class="fn">strftime</span>(_time, <span class="st">"%F %H"</span>)
+<span class="op">|</span> <span class="fn">stats</span> count <span class="kw">as</span> failures <span class="fn">dc</span>(hour) <span class="kw">as</span> active_hours <span class="fn">min</span>(_time) <span class="kw">as</span> first <span class="kw">max</span>(_time) <span class="kw">as</span> last
+        <span class="kw">by</span> ipAddress userPrincipalName
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">active_hours</span>&gt;=<span class="nm">6</span> <span class="kw">AND</span> failures/<span class="fd">active_hours</span>&lt;=<span class="nm">3</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">span_hours</span>=<span class="fn">round</span>((last-first)/<span class="nm">3600</span>,<span class="nm">1</span>), <span class="fd">first</span>=<span class="fn">strftime</span>(first,<span class="st">"%F %T"</span>), <span class="fd">last</span>=<span class="fn">strftime</span>(last,<span class="st">"%F %T"</span>)
+<span class="op">|</span> <span class="fn">sort</span> - active_hours</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>dc(hour)</td><td>Number of distinct hours with failures — persistence over time is the signal</td></tr><tr><td>failures/active_hours&lt;=3</td><td>Low rate per hour = deliberately throttled</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 3 — Sign-ins blocked by Conditional Access, with policy name</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">CA failures · expand policy array</span>
+    <span class="spl-meta">triage</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">conditionalAccessStatus</span>=failure
+<span class="op">|</span> <span class="fn">spath</span> <span class="kw">output</span>=policies <span class="kw">path</span>=appliedConditionalAccessPolicies{}
+<span class="op">|</span> <span class="fn">mvexpand</span> policies
+<span class="op">|</span> <span class="fn">spath</span> <span class="kw">input</span>=policies <span class="kw">output</span>=policy_result <span class="kw">path</span>=result
+<span class="op">|</span> <span class="fn">spath</span> <span class="kw">input</span>=policies <span class="kw">output</span>=policy_name <span class="kw">path</span>=displayName
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">policy_result</span>=<span class="st">"failure"</span>
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">values</span>(policy_name) <span class="kw">as</span> FailedPolicies <span class="kw">by</span> _time, appDisplayName, userDisplayName, ipAddress, conditionalAccessStatus
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">FailedPolicies</span>=<span class="fn">mvjoin</span>(FailedPolicies, <span class="st">", "</span>)
+<span class="op">|</span> <span class="fn">sort</span> - _time</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>spath … path=appliedConditionalAccessPolicies{}</td><td>Pull each policy object as its own value</td></tr><tr><td>mvexpand</td><td>One row per policy so result and name stay paired</td></tr><tr><td>where policy_result=&quot;failure&quot;</td><td>Keep only the policy that actually blocked</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 4 — Identity Protection detections</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Risk detections · medium / high</span>
+    <span class="spl-meta">triage</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:identity_protection:riskdetection"</span> riskLevel <span class="kw">IN</span> (medium, high)
+<span class="op">|</span> <span class="fn">table</span> _time userPrincipalName riskEventType riskLevel riskState activity ipAddress location.countryOrRegion
+<span class="op">|</span> <span class="fn">sort</span> - _time</div>
+</div>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Risky users · current state</span>
+    <span class="spl-meta">hunting start point</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:identity_protection:risky_user"</span>
+<span class="op">|</span> <span class="fn">stats</span> <span class="kw">latest</span>(riskLevel) <span class="kw">as</span> riskLevel <span class="kw">latest</span>(riskState) <span class="kw">as</span> riskState <span class="kw">latest</span>(riskDetail) <span class="kw">as</span> riskDetail <span class="kw">latest</span>(_time) <span class="kw">as</span> updated <span class="kw">by</span> userPrincipalName
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">updated</span>=<span class="fn">strftime</span>(updated,<span class="st">"%F %T"</span>)</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 5 — MFA fatigue / push bombing (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">MFA bombing · burst of MFA failures, optional success</span>
+    <span class="spl-meta">earliest=-1h · schedule */10</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="kw">earliest</span>=-1h
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">mfa_fail</span>=<span class="kw">if</span>(<span class="fn">in</span>(<span class="fd">'status.errorCode'</span>, <span class="nm">50074</span>, <span class="nm">50076</span>, <span class="nm">500121</span>), <span class="nm">1</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">ok</span>=<span class="kw">if</span>(<span class="fd">'status.errorCode'</span>==<span class="nm">0</span>, <span class="nm">1</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">bin</span> _time <span class="kw">span</span>=15m
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">sum</span>(mfa_fail) <span class="kw">as</span> mfa_failures <span class="fn">sum</span>(ok) <span class="kw">as</span> successes
+        <span class="fn">values</span>(ipAddress) <span class="kw">as</span> ips <span class="fn">values</span>(location.countryOrRegion) <span class="kw">as</span> countries
+        <span class="kw">by</span> _time userPrincipalName
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">mfa_failures</span>&gt;=<span class="nm">5</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">verdict</span>=<span class="kw">if</span>(<span class="fd">successes</span>&gt;<span class="nm">0</span>, <span class="st">"CRITICAL - push approved after fatigue"</span>, <span class="st">"HIGH - MFA bombing in progress"</span>)</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>in(&#x27;status.errorCode&#x27;, …)</td><td>50074/50076 = MFA required, 500121 = MFA denied/failed</td></tr><tr><td>successes&gt;0</td><td>A success in the same window means the user gave in — treat as confirmed compromise</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 6 — Privilege escalation &amp; persistence changes</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Sensitive directory changes</span>
+    <span class="spl-meta">earliest=-24h</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span>
+  activityDisplayName <span class="kw">IN</span> (<span class="st">"Add member to role"</span>, <span class="st">"Add user"</span>, <span class="st">"User started security info registration"</span>,
+                          <span class="st">"Consent to application"</span>, <span class="st">"Add service principal credentials"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">initiator</span>=<span class="fn">coalesce</span>(<span class="fd">'initiatedBy.user.userPrincipalName'</span>, <span class="fd">'initiatedBy.app.displayName'</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">target</span>=<span class="fn">coalesce</span>(<span class="fn">mvindex</span>(<span class="fd">'targetResources{}.userPrincipalName'</span>,<span class="nm">0</span>), <span class="fn">mvindex</span>(<span class="fd">'targetResources{}.displayName'</span>,<span class="nm">0</span>))
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">detail</span>=<span class="fn">mvjoin</span>(<span class="fd">'targetResources{}.modifiedProperties{}.newValue'</span>, <span class="st">" | "</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">method</span>=<span class="fn">mvjoin</span>(<span class="fd">'additionalDetails{}.value'</span>, <span class="st">" | "</span>)
+<span class="op">|</span> <span class="fn">table</span> _time activityDisplayName initiator initiatedBy.user.ipAddress target detail method
+<span class="op">|</span> <span class="fn">sort</span> _time</div>
+</div>
+<table class="explain-table">
+  <tr><th>Component</th><th>Explanation</th></tr>
+  <tr><td>Add member to role</td><td><code>newValue</code> holds <code>Role.DisplayName</code> — e.g. "Global Administrator"</td></tr><tr><td>additionalDetails{}.value</td><td>For MFA registration: method type and device / phone</td></tr>
+</table>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 7 — Risky OAuth consent (alert)</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Illicit consent grant</span>
+    <span class="spl-meta">schedule */30</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span> <span class="fd">activityDisplayName</span>=<span class="st">"Consent to application"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">initiator</span>=<span class="fn">coalesce</span>(<span class="fd">'initiatedBy.user.userPrincipalName'</span>, <span class="fd">'initiatedBy.app.displayName'</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">appName</span>=<span class="fn">mvindex</span>(<span class="fd">'targetResources{}.displayName'</span>, <span class="nm">0</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">perms</span>=<span class="fn">mvjoin</span>(<span class="fd">'targetResources{}.modifiedProperties{}.newValue'</span>, <span class="st">" "</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">high_risk</span>=<span class="kw">if</span>(<span class="fn">match</span>(perms, <span class="st">"(?i)(Mail\.Read(Write)?\.All|Files\.ReadWrite\.All|Directory\.ReadWrite\.All|RoleManagement\.ReadWrite\.Directory)"</span>), <span class="st">"YES"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">persistent</span>=<span class="kw">if</span>(<span class="fn">match</span>(perms, <span class="st">"offline_access"</span>), <span class="st">"YES"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">tenant_wide</span>=<span class="kw">if</span>(<span class="fn">match</span>(perms, <span class="st">"AllPrincipals"</span>), <span class="st">"YES"</span>, <span class="st">"no"</span>)
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">high_risk</span>=<span class="st">"YES"</span> <span class="kw">OR</span> <span class="fd">tenant_wide</span>=<span class="st">"YES"</span>
+<span class="op">|</span> <span class="fn">table</span> _time initiator appName high_risk persistent tenant_wide perms</div>
+</div>
+<h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;margin:.9rem 0 .75rem;color:var(--text-primary)">Query 8 — Correlation: sensitive change shortly after a risky sign-in</h3>
+<div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-prod">PROD</span><span class="spl-title">Risky session → privileged action within 2h</span>
+    <span class="spl-meta">earliest=-4h · schedule */30</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365
+  ( (<span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="st">"status.errorCode"</span>=<span class="nm">0</span> riskLevelDuringSignIn <span class="kw">IN</span> (medium, high))
+  <span class="kw">OR</span> (<span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span> activityDisplayName <span class="kw">IN</span> (<span class="st">"Add member to role"</span>,<span class="st">"Add user"</span>,<span class="st">"Consent to application"</span>,<span class="st">"User started security info registration"</span>,<span class="st">"Reset password (self-service)"</span>)) )
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">actor</span>=<span class="fn">coalesce</span>(userPrincipalName, <span class="fd">'initiatedBy.user.userPrincipalName'</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">risky_time</span>=<span class="kw">if</span>(<span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span>, _time, <span class="kw">null</span>())
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">change</span>=<span class="kw">if</span>(<span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span>, activityDisplayName, <span class="kw">null</span>())
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">change_time</span>=<span class="kw">if</span>(<span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span>, _time, <span class="kw">null</span>())
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">min</span>(risky_time) <span class="kw">as</span> risky_signin <span class="fn">values</span>(change) <span class="kw">as</span> changes <span class="kw">max</span>(change_time) <span class="kw">as</span> last_change <span class="fn">values</span>(ipAddress) <span class="kw">as</span> signin_ips <span class="kw">by</span> actor
+<span class="op">|</span> <span class="fn">where</span> <span class="fn">isnotnull</span>(risky_signin) <span class="kw">AND</span> <span class="fn">isnotnull</span>(last_change) <span class="kw">AND</span> <span class="fd">last_change-risky_signin</span>&lt;=<span class="nm">7200</span> <span class="kw">AND</span> <span class="fd">last_change</span>&gt;=risky_signin
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">risky_signin</span>=<span class="fn">strftime</span>(risky_signin,<span class="st">"%F %T"</span>), <span class="fd">last_change</span>=<span class="fn">strftime</span>(last_change,<span class="st">"%F %T"</span>)</div>
+</div>
+<div class="alert alert-info">
+  <span class="alert-icon">ℹ</span>
+  <div>Query 8 is the highest-fidelity rule in this module: neither signal alone is rare, together they rarely happen legitimately.</div>
+</div>
+
+  </div>
+  <div id="panel-h" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="alert alert-info">
+  <span class="alert-icon">🧪</span>
+  <div>Dataset: <code>index=m365</code>, <strong>All time</strong>. HQ egress is <code>192.0.2.10</code>; Sofia (IT) also works from home in Hamburg (<code>192.0.2.77</code>).</div>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H1</span> Which IP is password spraying and which IP is running a throttled brute force? Name the brute-force target.</div>
+  <div class="hunt-hint">💡 Think first: group failures by IP; compare <code>dc(userPrincipalName)</code> and how many distinct hours each IP was active.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="st">"status.errorCode"</span>!=<span class="nm">0</span> <span class="fd">conditionalAccessStatus</span>!=success
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">hour</span>=<span class="fn">strftime</span>(_time, <span class="st">"%F %H"</span>)
+<span class="op">|</span> <span class="fn">stats</span> count <span class="kw">as</span> failures <span class="fn">dc</span>(userPrincipalName) <span class="kw">as</span> accounts <span class="fn">dc</span>(hour) <span class="kw">as</span> active_hours <span class="fn">values</span>(userPrincipalName) <span class="kw">as</span> users <span class="kw">by</span> ipAddress
+<span class="op">|</span> <span class="fn">sort</span> - failures</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer">Spray: <code>203.0.113.45</code> (15 accounts in about 4 minutes). Throttled brute force: <code>198.51.100.77</code> — 22 failures, 1 account (<code>marco.ortega@corvex.example</code>), one attempt per hour over 22 hours.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H2</span> HQ egress <code>192.0.2.10</code> also shows failures against 12 accounts. Is that a spray?</div>
+  <div class="hunt-hint">💡 Think first: bucket by day and check whether each failure is followed by a success for the same user.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> <span class="fd">ipAddress</span>=<span class="st">"192.0.2.10"</span>
+<span class="op">|</span> <span class="fn">bin</span> _time <span class="kw">span</span>=1d
+<span class="op">|</span> <span class="fn">stats</span> <span class="fn">count</span>(<span class="fn">eval</span>(<span class="fd">'status.errorCode'</span>!=<span class="nm">0</span>)) <span class="kw">as</span> fails <span class="fn">count</span>(<span class="fn">eval</span>(<span class="fd">'status.errorCode'</span>==<span class="nm">0</span>)) <span class="kw">as</span> ok <span class="kw">by</span> _time userPrincipalName
+<span class="op">|</span> <span class="fn">where</span> <span class="fd">fails</span>&gt;<span class="nm">0</span></div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer">No — false positive. The failures are spread over ~3 weeks, at most one per user per day, each followed seconds later by a successful MFA sign-in: ordinary typos. This is why spray rules must be time-boxed.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H3</span> Which user was MFA-bombed? How many MFA failures, which error codes, and when did the attacker get in?</div>
+  <div class="hunt-hint">💡 Think first: codes 50074 / 50076 / 500121, then a success from the same IP.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:signin"</span> (<span class="fd">status.errorCode</span>=<span class="nm">50074</span> <span class="kw">OR</span> <span class="fd">status.errorCode</span>=<span class="nm">50076</span> <span class="kw">OR</span> <span class="fd">status.errorCode</span>=<span class="nm">500121</span> <span class="kw">OR</span> <span class="fd">status.errorCode</span>=<span class="nm">0</span>) <span class="fd">userPrincipalName</span>=<span class="st">"sofia.nakamura@corvex.example"</span>
+<span class="op">|</span> <span class="fn">table</span> _time ipAddress location.countryOrRegion status.errorCode riskLevelDuringSignIn
+<span class="op">|</span> <span class="fn">sort</span> _time</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>sofia.nakamura@corvex.example</code> — 13 MFA failures from <code>203.0.113.88</code> (NL): 8× <code>500121</code>, 5× <code>50074</code>. Success at <strong>2026-11-10 21:54:52</strong>. Her normal country is <strong>DE</strong>; Identity Protection also raised <code>impossibleTravel</code>.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H4</span> Which backdoor account did the attacker create, and which role did it receive?</div>
+  <div class="hunt-hint">💡 Think first: audit log: <code>Add user</code> and <code>Add member to role</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span> activityDisplayName <span class="kw">IN</span> (<span class="st">"Add user"</span>,<span class="st">"Add member to role"</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">initiator</span>=<span class="fn">coalesce</span>(<span class="fd">'initiatedBy.user.userPrincipalName'</span>,<span class="fd">'initiatedBy.app.displayName'</span>)
+<span class="op">|</span> <span class="fn">table</span> _time activityDisplayName initiator initiatedBy.user.ipAddress targetResources{}.userPrincipalName targetResources{}.modifiedProperties{}.newValue</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><code>svc-sync-backup@corvex.example</code> created at 22:00:52 and given <strong>Global Administrator</strong> at 22:02:52, both from <code>203.0.113.88</code>.</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H5</span> Which extra MFA method did the attacker add to Sofia, and when?</div>
+  <div class="hunt-hint">💡 Think first: <code>User started security info registration</code>, <code>loggedByService="Authentication Methods"</code>, <code>operationType=Add</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span> <span class="fd">activityDisplayName</span>=<span class="st">"User started security info registration"</span> <span class="fd">loggedByService</span>=<span class="st">"Authentication Methods"</span> <span class="fd">operationType</span>=<span class="st">"Add"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">initiator</span>=<span class="fn">coalesce</span>(<span class="fd">'initiatedBy.user.userPrincipalName'</span>,<span class="fd">'initiatedBy.app.displayName'</span>)
+<span class="op">|</span> <span class="fn">table</span> _time activityDisplayName initiator initiatedBy.user.ipAddress additionalDetails{}.value</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><strong>Phone (SMS)</strong> with a +31 number at <strong>2026-11-10 22:07:52</strong>. (Daniel's Authenticator registration from Scenario 11 appears here too.)</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H6</span> Which OAuth app received a dangerous consent, with which scopes, and was it tenant-wide?</div>
+  <div class="hunt-hint">💡 Think first: <code>Consent to application</code>; read <code>modifiedProperties{}.newValue</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:audit"</span> <span class="fd">activityDisplayName</span>=<span class="st">"Consent to application"</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">initiator</span>=<span class="fn">coalesce</span>(<span class="fd">'initiatedBy.user.userPrincipalName'</span>,<span class="fd">'initiatedBy.app.displayName'</span>)
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">appName</span>=<span class="fd">'targetResources{}.displayName'</span>
+<span class="op">|</span> <span class="fn">eval</span> <span class="fd">permissionsGranted</span>=<span class="fd">'targetResources{}.modifiedProperties{}.newValue'</span>
+<span class="op">|</span> <span class="fn">table</span> _time initiator appName permissionsGranted
+<span class="op">|</span> <span class="fn">sort</span> - _time</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer"><strong>MailSync Pro</strong> — <code>Mail.ReadWrite.All</code>, <code>Files.ReadWrite.All</code>, <code>offline_access</code>; <code>ConsentType: AllPrincipals</code> = tenant-wide. Contrast: Chloe's Canva consent is low-risk (<code>User.Read</code>, single principal).</div></details>
+</div>
+<div class="hunt-task">
+  <div class="hunt-q"><span class="hunt-num">H7</span> Rania Haddad's sign-ins were blocked. Which CA policy blocked them, from which IP, and what did Identity Protection detect?</div>
+  <div class="hunt-hint">💡 Think first: Query 3 plus <code>riskdetection</code>.</div>
+  <details class="hunt-reveal"><summary>Show solution query</summary><div class="spl-block">
+  <div class="spl-header">
+    <span class="tier-badge tier-lab">LAB</span><span class="spl-title">Hunt query</span>
+    <span class="spl-meta">index=m365 · All time</span>
+    <button class="copy-btn" aria-label="Copy SPL">⎘ Copy SPL</button>
+  </div>
+  <div class="spl-body"><span class="kw">index</span>=m365 <span class="kw">sourcetype</span>=<span class="st">"azure:aad:identity_protection:riskdetection"</span> <span class="fd">userPrincipalName</span>=<span class="st">"rania.haddad@corvex.example"</span>
+<span class="op">|</span> <span class="fn">table</span> _time userPrincipalName activity ipAddress location.countryOrRegion riskLevel riskEventType
+<span class="op">|</span> <span class="fn">sort</span> - _time</div>
+</div>
+</details>
+  <details class="hunt-reveal hunt-ans"><summary>Show answer</summary><div class="hunt-answer">Policy <strong>Block high-risk countries</strong> (4 blocks, error <code>53003</code>) from <code>198.51.100.140</code>; detection <code>anonymizedIPAddress</code> (high). Last risky event 2026-11-12 13:38. Controls worked — still reset her password: the attacker <em>has</em> it.</div></details>
+</div>
+
+  </div>
+  <div id="panel-a" class="layer-panel fade-in fade-in-2" role="tabpanel">
+<div class="runbook-phase">
+  <div class="phase-header ph-1">🔍 Phase 1 — Classify the identity attack <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Spray, slow brute force, MFA fatigue or token replay? Use Queries 1, 2, 5</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Any success from the attacking IP or after the MFA burst?</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Check Identity Protection detections and risky-user state for the account</div></div></div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-2">📊 Phase 2 — Hunt for persistence <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Role assignments, new users, new MFA methods, consents and SP credentials from the actor (Query 6)</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Run Query 8 — risky session followed by privileged change</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Review apps consented tenant-wide in the last 30 days</div></div></div>
+</div>
+<div class="dt-box">
+  <div class="dt-title">🌳 TP / FP Decision Tree</div>
+  <div class="dt-q">Burst of MFA failures (≥5 in 15 min) on one user?</div><div class="dt-n">✗ No → Not fatigue; check spray/brute-force rules</div><div class="dt-y">✓ Yes → Continue</div><div class="dt-q">Did the user report unexpected prompts or did a success follow?</div><div class="dt-y">✓ Yes → TRUE POSITIVE — revoke sessions, reset password, check audit</div><div class="dt-n">✗ No → Continue</div><div class="dt-q">Is the source IP corporate VPN / known travel?</div><div class="dt-y">✓ Yes → Possible app misconfiguration — verify with user</div><div class="dt-n">✗ No → TP-probable: password is known to the attacker, reset it</div>
+</div>
+<div class="runbook-phase">
+  <div class="phase-header ph-4">🚨 Phase 3 — Respond <span class="ph-toggle">▾</span></div>
+  <div class="phase-steps"><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Revoke sessions + refresh tokens; reset password; remove attacker MFA methods</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Remove role assignment, disable/delete backdoor accounts</div></div><div class="rb-step critical"><div class="step-cb"></div><div class="step-text">Revoke the OAuth grant <em>and</em> delete the service principal — password reset does not kill it</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Enable number matching; retire SMS; require phishing-resistant MFA for admins</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Limit user consent to verified publishers / low-risk scopes; admin consent workflow</div></div><div class="rb-step"><div class="step-cb"></div><div class="step-text">Fewer than 5 Global Administrators; use PIM for just-in-time elevation</div></div></div>
+</div>
+<div class="mitre-box">
+  <div class="mitre-title">⊞ MITRE ATT&amp;CK MAPPING</div>
+  <div class="mitre-grid"><div class="mitre-item"><div class="mitre-id">T1110.001</div><div class="mitre-name">Brute Force: Password Guessing</div></div><div class="mitre-item"><div class="mitre-id">T1110.003</div><div class="mitre-name">Brute Force: Password Spraying</div></div><div class="mitre-item"><div class="mitre-id">T1621</div><div class="mitre-name">MFA Request Generation</div></div><div class="mitre-item"><div class="mitre-id">T1556.006</div><div class="mitre-name">Modify Authentication Process: MFA</div></div><div class="mitre-item"><div class="mitre-id">T1136.003</div><div class="mitre-name">Create Account: Cloud Account</div></div><div class="mitre-item"><div class="mitre-id">T1098.003</div><div class="mitre-name">Additional Cloud Roles</div></div><div class="mitre-item"><div class="mitre-id">T1528</div><div class="mitre-name">Steal Application Access Token</div></div><div class="mitre-item"><div class="mitre-id">T1550.001</div><div class="mitre-name">Use Alternate Auth Material: App Access Token</div></div></div>
+</div>
+
+  </div>
+
+  <div class="sc-nav"><a class="sc-nav-btn prev" href="m365-11-cloud-account-takeover.html"><span>←</span><div><div class="sc-nav-label">Previous</div><div class="sc-nav-title">11. Cloud Account Takeover</div></div></a><a class="sc-nav-btn next" href="m365-13-exchange-bec.html"><div><div class="sc-nav-label">Next</div><div class="sc-nav-title">13. Exchange Online BEC</div></div><span>→</span></a></div>
+
+</main>
+
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

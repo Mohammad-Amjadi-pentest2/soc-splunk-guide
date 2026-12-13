@@ -1,13 +1,13 @@
 # 🛡️ SOC Splunk Reference Guide
 
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-Live-00e5c3?style=flat-square&logo=github)](https://mohammad-amjadi-pentest2.github.io/soc-splunk-guide/)
-[![Scenarios](https://img.shields.io/badge/Scenarios-10-blue?style=flat-square)](https://mohammad-amjadi-pentest2.github.io/soc-splunk-guide/)
-[![SPL Queries](https://img.shields.io/badge/SPL%20Queries-20%2B-green?style=flat-square)](https://mohammad-amjadi-pentest2.github.io/soc-splunk-guide/)
+[![Scenarios](https://img.shields.io/badge/Scenarios-15-blue?style=flat-square)](https://mohammad-amjadi-pentest2.github.io/soc-splunk-guide/)
+[![SPL Queries](https://img.shields.io/badge/SPL%20Queries-90%2B-green?style=flat-square)](https://mohammad-amjadi-pentest2.github.io/soc-splunk-guide/)
 [![MITRE ATT&CK](https://img.shields.io/badge/MITRE%20ATT%26CK-Mapped-red?style=flat-square)](https://attack.mitre.org/)
 [![License](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
 
 A comprehensive threat detection playbook for SOC analysts working with **Splunk Enterprise Security**.
-Covers 10 core attack scenarios with production-ready SPL queries, operational runbooks, and full MITRE ATT&CK mapping.
+Covers 10 core attack scenarios plus a **Microsoft 365 cloud module** (5 scenarios) with production-ready SPL queries, a hands-on hunt lab on synthetic data, operational runbooks, and full MITRE ATT&CK mapping.
 
 ---
 
@@ -23,7 +23,8 @@ Covers 10 core attack scenarios with production-ready SPL queries, operational r
 |---|---|
 | **10 Core Scenarios** | Brute Force, DNS, Lateral Movement, Exfiltration, Triage, UEBA, PowerShell, IOC Hunting, Persistence, Reporting |
 | **Copy SPL Queries** | One-click copy to clipboard for every SPL query |
-| **3-Layer Structure** | UNDERSTAND → DETECT → ACT for each scenario |
+| **3-Layer Structure** | UNDERSTAND → DETECT → ACT for each scenario (M365 module adds a 4th layer: HUNT LAB) |
+| **M365 Hunt Lab** | Synthetic Entra ID / Exchange / SharePoint / Intune dataset, Splunk app and 15 ready-to-enable detections |
 | **Operational Runbooks** | Step-by-step response checklists with interactive checkboxes |
 | **TP/FP Decision Trees** | Structured logic for alert triage decisions |
 | **MITRE ATT&CK Links** | Click any technique ID to open directly in ATT&CK |
@@ -49,6 +50,19 @@ Covers 10 core attack scenarios with production-ready SPL queries, operational r
 | 09 | Persistence Mechanisms | 🟠 HIGH | Sysmon EventID 13, EventID 4698 |
 | 10 | Incident Documentation | 🟡 MEDIUM | Timeline SPL, executive reporting |
 
+### ☁ Microsoft 365 Cloud Module
+
+| # | Scenario | Severity | Key Detection |
+|---|---|---|---|
+| 11 | Cloud Account Takeover — Entra ID to M365 | 🔴 CRITICAL | Fail-then-succeed, single-factor success, unified timeline |
+| 12 | Entra ID Identity Attacks | 🔴 CRITICAL | Spray vs. slow brute force, MFA fatigue 500121, role grants, OAuth consent |
+| 13 | Exchange Online BEC | 🔴 CRITICAL | New-InboxRule, Set-Mailbox forwarding, MailItemsAccessed, internal phishing |
+| 14 | SharePoint Exfil & Weaponised Sharing | 🟠 HIGH | rclone bulk download, AddedToSecureLink, CorrelationId link-use |
+| 15 | Intune Admin Abuse | 🔴 CRITICAL | Risky Intune sign-in, scripts to All devices, wipe → hostname |
+| ☁ | M365 Cheat Sheet & Splunk Lab | REF | Sourcetypes, error codes, SPL patterns, lab setup |
+
+Run the hunt labs on your own Splunk: see [`m365-lab/README.md`](m365-lab/README.md).
+
 ---
 
 ## 📁 Repository Structure
@@ -71,7 +85,18 @@ soc-splunk-guide/
     ├── 07-powershell-lolbins.html
     ├── 08-ioc-hunting.html
     ├── 09-persistence.html
-    └── 10-incident-reporting.html
+    ├── 10-incident-reporting.html
+    ├── m365-11-cloud-account-takeover.html
+    ├── m365-12-entra-id-attacks.html
+    ├── m365-13-exchange-bec.html
+    ├── m365-14-sharepoint-exfil.html
+    ├── m365-15-intune-abuse.html
+    └── m365-cheatsheet.html
+m365-lab/
+├── generate_m365_lab_data.py          ← synthetic M365 log generator
+├── load_lab_data.sh                   ← load into Splunk (index=m365)
+├── data/                              ← NDJSON logs, 7 sourcetypes
+└── splunk_app/m365_soc_lab/           ← props, index, lookup, 15 detections
 ```
 
 ---
@@ -82,6 +107,8 @@ soc-splunk-guide/
 - [Splunk Documentation](https://docs.splunk.com/)
 - [Sysmon Configuration](https://github.com/SwiftOnSecurity/sysmon-config)
 - [CISA Alerts](https://www.cisa.gov/news-events/cybersecurity-advisories)
+- [Microsoft Entra ID sign-in log schema](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/concept-sign-ins)
+- [Microsoft Purview audit log activities](https://learn.microsoft.com/en-us/purview/audit-log-activities)
 
 ---
 

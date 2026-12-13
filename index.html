@@ -4,7 +4,7 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <title>SOC Splunk Reference Guide</title>
-<meta name="description" content="Comprehensive SOC analyst reference guide for threat detection in Splunk. 10 core scenarios with SPL queries, runbooks, and MITRE ATT&CK mapping."/>
+<meta name="description" content="Comprehensive SOC analyst reference guide for threat detection in Splunk. 15 scenarios (incl. a Microsoft 365 cloud module) with SPL queries, hunt labs, runbooks, and MITRE ATT&CK mapping."/>
 <link rel="stylesheet" href="assets/css/style.css"/>
 <style>
 /* Index-specific styles */
@@ -217,7 +217,7 @@
   </div>
   <div class="header-actions">
     <button class="btn-icon" id="theme-toggle" data-tip="Toggle theme" aria-label="Toggle theme">◑</button>
-    <a class="btn-icon" href="https://github.com/Mohammadن-Amjadi-pentest2/soc-splunk-guide" target="_blank"
+    <a class="btn-icon" href="https://github.com/Mohammad-Amjadi-pentest2/soc-splunk-guide" target="_blank"
        data-tip="View on GitHub" aria-label="GitHub">
       <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
         <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
@@ -284,6 +284,15 @@
       <span class="nav-sev sev-m">MED</span>
     </a>
   </div>
+  <div class="sidebar-section">
+    <div class="sidebar-label">☁ Microsoft 365 Cloud</div>
+    <a class="nav-link" href="scenarios/m365-11-cloud-account-takeover.html"><span class="nav-num">11</span> Cloud Account Takeover <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="scenarios/m365-12-entra-id-attacks.html"><span class="nav-num">12</span> Entra ID Attacks <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="scenarios/m365-13-exchange-bec.html"><span class="nav-num">13</span> Exchange Online BEC <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="scenarios/m365-14-sharepoint-exfil.html"><span class="nav-num">14</span> SharePoint Exfil &amp; Sharing <span class="nav-sev sev-h">HIGH</span></a>
+    <a class="nav-link" href="scenarios/m365-15-intune-abuse.html"><span class="nav-num">15</span> Intune Admin Abuse <span class="nav-sev sev-c">CRIT</span></a>
+    <a class="nav-link" href="scenarios/m365-cheatsheet.html"><span class="nav-num">☁</span> M365 Cheat Sheet &amp; Lab <span class="nav-sev sev-m">REF</span></a>
+  </div>
 </nav>
 
 <!-- ── Main ────────────────────────────────────────────────────────────── -->
@@ -302,17 +311,18 @@
         <h1>SOC <span class="accent">Splunk</span><br/>Reference Guide</h1>
         <p>
           A comprehensive threat detection playbook for SOC analysts.
-          Covers 10 core attack scenarios with production-ready SPL queries,
-          operational runbooks, and full MITRE ATT&amp;CK mapping.
+          Covers 10 core attack scenarios plus a 5-scenario Microsoft 365 cloud module
+          with production-ready SPL queries, a hands-on hunt lab, operational runbooks,
+          and full MITRE ATT&amp;CK mapping.
         </p>
         <div class="hero-btns">
           <a class="btn-primary" href="scenarios/01-brute-force.html">▶ Start Scenario 01</a>
-          <a class="btn-secondary" href="https://github.com/Mohammadن-Amjadi-pentest2/soc-splunk-guide" target="_blank">★ Star on GitHub</a>
+          <a class="btn-secondary" href="https://github.com/Mohammad-Amjadi-pentest2/soc-splunk-guide" target="_blank">★ Star on GitHub</a>
         </div>
       </div>
       <div class="hero-right" aria-hidden="true">
 <span class="comment">## SOC Splunk Reference Guide</span>
-<span class="comment">## Scenarios: 10 | Queries: 20+ | v1.0</span>
+<span class="comment">## Scenarios: 15 | Queries: 90+ | v2.0</span>
 
 $ <span class="green">splunk</span> search \
   '<span class="accent">index</span>=* EventCode=<span class="yellow">4625</span>
@@ -332,19 +342,19 @@ $ <span class="green">splunk</span> search \
   <!-- Stats -->
   <div class="stats-bar fade-in fade-in-1">
     <div class="stat-item">
-      <div class="stat-value">10</div>
+      <div class="stat-value">15</div>
       <div class="stat-label">Scenarios</div>
     </div>
     <div class="stat-item">
-      <div class="stat-value">20+</div>
+      <div class="stat-value">90+</div>
       <div class="stat-label">SPL Queries</div>
     </div>
     <div class="stat-item">
-      <div class="stat-value">10</div>
+      <div class="stat-value">15</div>
       <div class="stat-label">Runbooks</div>
     </div>
     <div class="stat-item">
-      <div class="stat-value">v1.0</div>
+      <div class="stat-value">v2.0</div>
       <div class="stat-label">Version</div>
     </div>
   </div>
@@ -355,6 +365,7 @@ $ <span class="green">splunk</span> search \
     <button class="filter-btn" onclick="filterCards(this,'c')">🔴 Critical</button>
     <button class="filter-btn" onclick="filterCards(this,'h')">🟠 High</button>
     <button class="filter-btn" onclick="filterCards(this,'m')">🟡 Medium</button>
+    <button class="filter-btn" onclick="filterM365(this)">☁ M365</button>
     <div class="filter-spacer"></div>
     <div class="search-inline">
       <span style="color:var(--text-dim);font-size:.8rem">⌕</span>
@@ -549,18 +560,103 @@ $ <span class="green">splunk</span> search \
       </div>
     </a>
 
+
+    <a class="scenario-card" href="scenarios/m365-11-cloud-account-takeover.html" data-sev="c">
+      <div class="card-header">
+        <span class="card-num">11</span>
+        <span class="nav-sev sev-c">CRITICAL</span>
+      </div>
+      <div class="card-title">Cloud Account Takeover — Entra ID to M365</div>
+      <div class="card-desc">Trace a password-spray compromise from sign-in through directory changes to mailbox abuse with a unified identity timeline.</div>
+      <div class="card-tags"><span class="card-tag">Entra ID Sign-in</span><span class="card-tag">Unified Audit Log</span><span class="card-tag">T1078.004</span><span class="card-tag">☁ M365</span></div>
+      <div class="card-footer">
+        <div class="card-layers"><div class="layer-dot ld-u"></div><div class="layer-dot ld-d"></div><div class="layer-dot ld-a"></div></div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <a class="scenario-card" href="scenarios/m365-12-entra-id-attacks.html" data-sev="c">
+      <div class="card-header">
+        <span class="card-num">12</span>
+        <span class="nav-sev sev-c">CRITICAL</span>
+      </div>
+      <div class="card-title">Entra ID Identity Attacks</div>
+      <div class="card-desc">Spray vs. throttled brute force, Conditional Access, Identity Protection, MFA fatigue, backdoor admins and illicit OAuth consent.</div>
+      <div class="card-tags"><span class="card-tag">MFA Fatigue 500121</span><span class="card-tag">OAuth Consent</span><span class="card-tag">T1621</span><span class="card-tag">☁ M365</span></div>
+      <div class="card-footer">
+        <div class="card-layers"><div class="layer-dot ld-u"></div><div class="layer-dot ld-d"></div><div class="layer-dot ld-a"></div></div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <a class="scenario-card" href="scenarios/m365-13-exchange-bec.html" data-sev="c">
+      <div class="card-header">
+        <span class="card-num">13</span>
+        <span class="nav-sev sev-c">CRITICAL</span>
+      </div>
+      <div class="card-title">Exchange Online BEC</div>
+      <div class="card-desc">Detect malicious inbox rules, external forwarding, bulk mail access and internal phishing; scope victims with message trace.</div>
+      <div class="card-tags"><span class="card-tag">New-InboxRule</span><span class="card-tag">Set-Mailbox</span><span class="card-tag">T1114.003</span><span class="card-tag">☁ M365</span></div>
+      <div class="card-footer">
+        <div class="card-layers"><div class="layer-dot ld-u"></div><div class="layer-dot ld-d"></div><div class="layer-dot ld-a"></div></div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <a class="scenario-card" href="scenarios/m365-14-sharepoint-exfil.html" data-sev="h">
+      <div class="card-header">
+        <span class="card-num">14</span>
+        <span class="nav-sev sev-h">HIGH</span>
+      </div>
+      <div class="card-title">SharePoint Exfil &amp; Weaponised Sharing</div>
+      <div class="card-desc">Catch rclone bulk downloads, external sharing and OneNote supply-chain lures; respond with patient-zero / shared / opened queries.</div>
+      <div class="card-tags"><span class="card-tag">FileDownloaded</span><span class="card-tag">AddedToSecureLink</span><span class="card-tag">T1530</span><span class="card-tag">☁ M365</span></div>
+      <div class="card-footer">
+        <div class="card-layers"><div class="layer-dot ld-u"></div><div class="layer-dot ld-d"></div><div class="layer-dot ld-a"></div></div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <a class="scenario-card" href="scenarios/m365-15-intune-abuse.html" data-sev="c">
+      <div class="card-header">
+        <span class="card-num">15</span>
+        <span class="nav-sev sev-c">CRITICAL</span>
+      </div>
+      <div class="card-title">Intune Admin Abuse — Wipe &amp; Scripts</div>
+      <div class="card-desc">Hunt Intune admin sessions before the wipe, track scripts assigned to All devices and map Device IDs to hostnames.</div>
+      <div class="card-tags"><span class="card-tag">wipe ManagedDevice</span><span class="card-tag">Platform Scripts</span><span class="card-tag">T1072</span><span class="card-tag">☁ M365</span></div>
+      <div class="card-footer">
+        <div class="card-layers"><div class="layer-dot ld-u"></div><div class="layer-dot ld-d"></div><div class="layer-dot ld-a"></div></div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
+    <a class="scenario-card" href="scenarios/m365-cheatsheet.html" data-sev="m">
+      <div class="card-header">
+        <span class="card-num">☁</span>
+        <span class="nav-sev sev-m">REFERENCE</span>
+      </div>
+      <div class="card-title">M365 Cheat Sheet &amp; Splunk Lab</div>
+      <div class="card-desc">Sourcetypes, error codes, operations, SPL patterns for M365 JSON, and a synthetic dataset + detection pack for your own Splunk.</div>
+      <div class="card-tags"><span class="card-tag">7 Sourcetypes</span><span class="card-tag">Lab Dataset</span><span class="card-tag">15 Detections</span><span class="card-tag">☁ M365</span></div>
+      <div class="card-footer">
+        <div class="card-layers"><div class="layer-dot ld-u"></div><div class="layer-dot ld-d"></div><div class="layer-dot ld-a"></div></div>
+        <span class="card-arrow">→</span>
+      </div>
+    </a>
+
   </div><!-- end scenarios-grid -->
 
   <!-- Footer -->
   <footer class="site-footer">
     <div class="footer-left">
-      Built for <span>SOC Analysts</span> · Splunk Enterprise Security · v1.0<br/>
+      Built for <span>SOC Analysts</span> · Splunk Enterprise Security · v2.0<br/>
       All SPL uses <code>index=*</code> — replace with your production indexes.
     </div>
     <div class="footer-links">
       <a href="https://attack.mitre.org" target="_blank">MITRE ATT&amp;CK</a>
       <a href="https://docs.splunk.com" target="_blank">Splunk Docs</a>
-      <a href="https://github.com/Mohammadن-Amjadi-pentest2/soc-splunk-guide" target="_blank">GitHub</a>
+      <a href="https://github.com/Mohammad-Amjadi-pentest2/soc-splunk-guide" target="_blank">GitHub</a>
     </div>
   </footer>
 
@@ -568,6 +664,14 @@ $ <span class="green">splunk</span> search \
 
 <script src="assets/js/main.js"></script>
 <script>
+// Filter: only the Microsoft 365 module
+function filterM365(btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.scenario-card').forEach(card => {
+    card.classList.toggle('search-hidden', !card.getAttribute('href').includes('m365-'));
+  });
+}
 // Filter cards by severity
 function filterCards(btn, sev) {
   document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
